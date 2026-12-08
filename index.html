@@ -284,6 +284,18 @@ table.j tr.t td{border-top:2px solid var(--ink)}
 table.j tr.cr td.l{padding-left:30px}
 table.j tbody tr:not(.t):hover td{background:color-mix(in srgb,var(--pri) 6%,transparent)}
 @media (max-width:640px){table.j{font-size:13.5px}table.j th,table.j td{padding:6px}}
+.ntb{position:fixed;right:18px;bottom:18px;z-index:60;padding:10px 16px;border-radius:24px;border:1px solid var(--line);background:var(--pri);color:#fff;font:600 14px/1 inherit;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.ntb[hidden],.ntp[hidden]{display:none}
+.ntp{position:fixed;right:18px;bottom:66px;z-index:61;width:min(360px,calc(100vw - 36px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.22);padding:12px}
+.ntp header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ntp header button,.ntl button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 8px;cursor:pointer;font:inherit;font-size:13px}
+.ntp textarea{width:100%;box-sizing:border-box;min-height:200px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font:14px/1.45 inherit}
+.ntp small{color:var(--mute)}
+.ntl{list-style:none;margin:0 0 10px;padding:0;max-height:260px;overflow:auto}
+.ntl li{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.ntl li button:first-child{flex:1;text-align:left;border:0}
+.ntl span{color:var(--mute);font-size:12px}
+@media print{.ntb,.ntp{display:none}}
 </style>
 </head>
 <body>
@@ -987,6 +999,7 @@ document.addEventListener("mousedown",e=>{const i=isA(document.activeElement)?do
 e.preventDefault();const r=ref(c),p=i.selectionStart??v.length,b=v.slice(0,p),a=v.slice(p),sep=/[=+\-*/(;:]$/.test(b)?"":"+";i.value=b+sep+r+a;const q=(b+sep+r).length;i.setSelectionRange(q,q);i.dispatchEvent(new Event("input",{bubbles:true}))},true);
 document.addEventListener("keydown",e=>{const i=e.target;if(e.key=="Enter"&&isA(i)&&i.dataset.fo){e.preventDefault();e.stopPropagation();i.blur()}},true);
 new MutationObserver(()=>document.querySelectorAll("main .eg").forEach(g=>g.querySelector("tbody")&&lab(g))).observe(document.body,{childList:true,subtree:true});
+function __ex(){return EX}
 
 // ===== Générateurs P3, P4, P7 et niveau difficile =====
 Object.assign(ACCN,{"421":"Personnel – rémunérations dues","431":"Sécurité sociale","437":"Autres organismes sociaux","4421":"Prélèvements à la source (impôt sur le revenu)","6411":"Salaires, appointements","6451":"Cotisations à l'URSSAF","6453":"Cotisations aux caisses de retraite","44551":"TVA à décaisser","44567":"Crédit de TVA à reporter","238":"Avances et acomptes versés sur immobilisations","4181":"Clients – factures à établir","44587":"TVA sur factures à établir","6412":"Congés payés","4282":"Dettes provisionnées pour congés à payer","4382":"Charges sociales sur congés à payer"});
@@ -1217,6 +1230,24 @@ q:"Niveau difficile : calcule les agios, passe la remise à l'escompte, le borde
 calc:[{l:"Nombre de jours",v:j,tol:0,txt:j+" jours",j:`du ${fs(d1)} au ${fs(d2)}`},{l:"Agios",v:ag,j:`${fmt(b.M)} × ${String(t).replace(".",",")} × ${j} ÷ 36 000`},{l:"Net crédité",v:net,j:`${fmt(b.M)} − ${fmt(ag)} − ${fmt(co)} − ${fmt(tc)}`}],
 sol:[G1(["Remise à l'escompte",[["5114","",b.M],["413","",-b.M]]]),G1(["Bordereau d'escompte",[["512","",net],["6616","",ag],["627","",co],["44566","",tc],["5114","",-b.M]]]),G1(["Effet impayé",[["411","",M2],["5113","",-M2],["627","",fi],["44566","",r2(fi*.2)],["512","",-r2(fi*1.2)]]])],
 nt:["Jours : on compte du lendemain de la remise jusqu'à l'échéance incluse.","Impayé : l'effet sort de 5113 et la créance revient en 411. Les frais restent une charge (627)."]}}}
+
+// Bloc-notes (pages Controle)
+function ntAll(){try{return JSON.parse(localStorage.getItem("bcg-notes")||"{}")}catch(e){return{}}}
+function ntKey(){const h=location.hash.slice(1);if(h.startsWith("ex-"))return"ctl-"+h.slice(3);if(h.startsWith("ctl-")&&K.some(k=>k.id==h))return h;return"gen"}
+function ntName(k){if(k=="gen")return"Notes générales";const t=K.find(x=>x.id==k);return t?t.t:k}
+function ntOn(){return/^#(controle|ctl|ex-|sujet|faibles|quiz)/.test(location.hash)}
+function ntUi(){let b=document.getElementById("ntb");if(!b){b=document.createElement("button");b.id="ntb";b.className="ntb noprint";b.type="button";b.title="Bloc-notes";b.setAttribute("aria-label","Ouvrir le bloc-notes");b.innerHTML="&#128221; Notes";document.body.appendChild(b);
+const p=document.createElement("aside");p.id="ntp";p.className="ntp noprint";p.hidden=true;p.innerHTML=`<header><b id="ntt"></b><span><button type="button" data-nv>Toutes</button><button type="button" data-nx aria-label="Fermer">&#10005;</button></span></header><div id="ntc"></div>`;document.body.appendChild(p);
+b.onclick=()=>{p.hidden=!p.hidden;if(!p.hidden)ntDraw()};
+p.addEventListener("click",e=>{if(e.target.closest("[data-nx]"))p.hidden=true;else if(e.target.closest("[data-nv]"))ntList();else{const g=e.target.closest("[data-ng]");if(g){p.dataset.k=g.dataset.ng;ntDraw(g.dataset.ng)}const d=e.target.closest("[data-nd]");if(d&&confirm("Effacer cette note ?")){const a=ntAll();delete a[d.dataset.nd];localStorage.setItem("bcg-notes",JSON.stringify(a));ntList()}}});
+p.addEventListener("input",e=>{if(e.target.id!="nta")return;const a=ntAll(),k=e.target.dataset.k,v=e.target.value;if(v.trim())a[k]=v;else delete a[k];localStorage.setItem("bcg-notes",JSON.stringify(a));document.getElementById("nts").textContent="Enregistré"});}
+const on=ntOn();b.hidden=!on;if(!on)document.getElementById("ntp").hidden=true;else if(!document.getElementById("ntp").hidden)ntDraw()}
+function ntDraw(k){k=k||ntKey();const a=ntAll();document.getElementById("ntt").textContent=ntName(k);
+document.getElementById("ntc").innerHTML=`<textarea id="nta" data-k="${k}" placeholder="Note ici ce que tu veux retenir : pièges, comptes, formules..."></textarea><small id="nts">Sauvegarde automatique sur cet appareil</small>`;
+const t=document.getElementById("nta");t.value=a[k]||"";t.focus()}
+function ntList(){const a=ntAll(),ks=Object.keys(a);document.getElementById("ntt").textContent="Toutes mes notes";
+document.getElementById("ntc").innerHTML=(ks.length?`<ul class="ntl">${ks.map(k=>`<li><button type="button" data-ng="${k}">${ntName(k)}</button><span>${a[k].length} car.</span><button type="button" data-nd="${k}" aria-label="Effacer">&#128465;</button></li>`).join("")}</ul>`:`<p>Aucune note pour l'instant.</p>`)+`<button type="button" class="btn g" data-ng="${ntKey()}">Note de cette page</button>`}
+addEventListener("hashchange",()=>setTimeout(ntUi));setTimeout(ntUi);
 
 const PC={P1:"#2f55d4",P2:"#d9480f",P3:"#c2255c",P4:"#0b7285",P5:"#a86b00",P6:"#6741d9",P7:"#495468",CTL:"#b45309"};
 const $=s=>document.querySelector(s);
