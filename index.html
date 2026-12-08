@@ -296,6 +296,12 @@ table.j tbody tr:not(.t):hover td{background:color-mix(in srgb,var(--pri) 6%,tra
 .ntl li button:first-child{flex:1;text-align:left;border:0}
 .ntl span{color:var(--mute);font-size:12px}
 @media print{.ntb,.ntp{display:none}}
+.acb{position:fixed;z-index:70;margin:0;padding:4px;list-style:none;max-height:260px;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0/.25)}
+.acb[hidden]{display:none}
+.acb li{display:flex;gap:10px;align-items:baseline;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1.3}
+.acb li b{min-width:52px;font-variant-numeric:tabular-nums;color:var(--pri)}
+.acb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.acb li:hover,.acb li.on{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -924,7 +930,7 @@ const exNew=()=>{const id=EX.list[EX.i];EX.cur=(EX.hard&&GENH[id]||GEN[id])();EX
 function exStart(list,mode){EX={list,i:0,score:0,good:0,mode:mode||ld("bcg-exm","s"),hard:ld("bcg-exh",false)};exNew();exDraw()}
 function exRoute(h){if(h=="sujet"||h=="faibles"){if(!EX||EX.all!=h){exStart(h=="sujet"?shuf(K.map(k=>k.id)):weak());EX.all=h;EX.t0=Date.now();EX.res=[]}exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
 const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="fbar"><b>fx</b><input data-fb spellcheck="false" placeholder="Clique sur une case pour voir ou modifier sa formule"></div><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody><tfoot><tr class="tt"><td colspan="2">Totaux</td><td class="n" data-td>0,00</td><td class="n" data-tc>0,00</td></tr><tr><td colspan="4" class="sold" data-so>Saisis tes montants : le solde se calcule tout seul.</td></tr></tfoot></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
-const exRow=()=>`<tr><td><input class="ia" list="accl" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
+const exRow=()=>`<tr><td><input class="ia" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
 function exDraw(){const x=EX.cur,id=EX.list[EX.i],k=K.find(t=>t.id==id),n=EX.list.length;
 M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all=="faibles"?"Points faibles":EX.all?"Sujet blanc":"Exercice"}</div>
 <div class="gh"><div><h1>${EX.all?`${EX.all=="faibles"?"Points faibles":"Sujet blanc"} · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs">${EX.all?`<span>Temps<b id="chr">${chr()}</b></span>`:""}<span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
@@ -1248,6 +1254,28 @@ const t=document.getElementById("nta");t.value=a[k]||"";t.focus()}
 function ntList(){const a=ntAll(),ks=Object.keys(a);document.getElementById("ntt").textContent="Toutes mes notes";
 document.getElementById("ntc").innerHTML=(ks.length?`<ul class="ntl">${ks.map(k=>`<li><button type="button" data-ng="${k}">${ntName(k)}</button><span>${a[k].length} car.</span><button type="button" data-nd="${k}" aria-label="Effacer">&#128465;</button></li>`).join("")}</ul>`:`<p>Aucune note pour l'instant.</p>`)+`<button type="button" class="btn g" data-ng="${ntKey()}">Note de cette page</button>`}
 addEventListener("hashchange",()=>setTimeout(ntUi));setTimeout(ntUi);
+// Liste de comptes personnalisee
+let ACB=null,ACI=null,ACS=-1;
+const acN=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function acClose(){if(ACB)ACB.hidden=true;ACI=null;ACS=-1}
+function acOpen(i){const q=acN(i.value.trim()),o=[...document.querySelectorAll("#accl option")].map(x=>[x.value,x.textContent]);
+let r=q?o.filter(a=>a[0].startsWith(q)):o;if(q&&r.length<8)r=r.concat(o.filter(a=>!a[0].startsWith(q)&&acN(a[1]).includes(q)));r=r.slice(0,40);
+if(!ACB){ACB=document.createElement("ul");ACB.className="acb";ACB.setAttribute("role","listbox");document.body.appendChild(ACB);
+ACB.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-v]");if(!li)return;e.preventDefault();acPick(li.dataset.v)})}
+if(!r.length||(r.length==1&&r[0][0]==i.value.trim())){acClose();return}
+ACI=i;ACS=-1;ACB.innerHTML=r.map(a=>`<li data-v="${a[0]}" role="option" title="${a[0]} ${a[1]}"><b>${a[0]}</b><span>${a[1]}</span></li>`).join("");
+const b=i.getBoundingClientRect(),w=Math.min(340,innerWidth-16),left=Math.min(b.left,innerWidth-w-8),below=innerHeight-b.bottom>220||b.top<220;
+Object.assign(ACB.style,{left:left+"px",width:w+"px",top:below?b.bottom+4+"px":"",bottom:below?"":innerHeight-b.top+4+"px"});ACB.hidden=false}
+function acPick(v){const i=ACI;if(!i)return;i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}));acClose();const n=i.closest("tr")?.querySelector(".id");if(n)n.focus()}
+function acMove(d){const li=ACB.querySelectorAll("li");if(!li.length)return;ACS=(ACS+d+li.length)%li.length;li.forEach((x,k)=>x.classList.toggle("on",k==ACS));li[ACS].scrollIntoView({block:"nearest"})}
+document.addEventListener("focusin",e=>{if(e.target.matches(".ji .ia"))acOpen(e.target)});
+document.addEventListener("input",e=>{if(e.target.matches(".ji .ia")&&e.isTrusted)acOpen(e.target)});
+document.addEventListener("focusout",e=>{if(e.target==ACI)setTimeout(()=>{if(document.activeElement!=ACI)acClose()},120)});
+document.addEventListener("keydown",e=>{if(!ACI||e.target!=ACI||!ACB||ACB.hidden)return;
+if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();acMove(e.key=="ArrowDown"?1:-1)}
+else if(e.key=="Enter"&&ACS>=0){e.preventDefault();e.stopPropagation();acPick(ACB.querySelectorAll("li")[ACS].dataset.v)}
+else if(e.key=="Escape"||e.key=="Tab")acClose()},true);
+addEventListener("scroll",()=>{if(ACI)acOpen(ACI)},{passive:true});addEventListener("hashchange",acClose);
 
 const PC={P1:"#2f55d4",P2:"#d9480f",P3:"#c2255c",P4:"#0b7285",P5:"#a86b00",P6:"#6741d9",P7:"#495468",CTL:"#b45309"};
 const $=s=>document.querySelector(s);
