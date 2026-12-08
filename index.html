@@ -252,8 +252,8 @@ table.ji tr.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--o
 pre.code{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
 .paper pre.code{background:#f6f8fa;color:#1b1f27;border-color:#e3e6ec}.paper details{background:#fff;border-color:#e3e6ec}.paper details p{margin:10px 0 4px}
 code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:1px 5px;border-radius:5px}
-.cr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.cr span{font-size:15px}.cr input{text-align:right;font-variant-numeric:tabular-nums}
-.cr.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}.cr.ko input{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--bg))}
+.crw{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.crw span{font-size:15px}.crw input{text-align:right;font-variant-numeric:tabular-nums}
+.crw.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}.crw.ko input{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--bg))}
 #sq{font:14.5px/1.5 Consolas,"Cascadia Mono",monospace;resize:vertical}.clist li.ko a::before{content:"✗";color:var(--bad)}
 .clist .sb{font-style:normal;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;grid-column:2;justify-self:start;margin-top:6px;white-space:nowrap}
 .sb.hi{background:#dcfce7;color:#166534}.sb.md{background:#fef3c7;color:#92400e}.sb.lo{background:#ffedd5;color:#9a3412}
@@ -265,13 +265,25 @@ code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);paddi
 .ji td.sold{border-top:0;font-weight:600;font-size:.9rem;color:var(--mut,#64748b)}
 .ji td.sold.ok{color:var(--ok)}.ji td.sold.ko{color:var(--bad)}
 .ji .fx{position:absolute;left:4px;top:calc(100% - 4px);z-index:5;background:var(--ink);color:var(--bg);font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
-.cr .fx{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--pri)}.fx.bad{opacity:.75}
+.crw .fx{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--pri)}.fx.bad{opacity:.75}
 .paper table.kv{width:100%;border-collapse:collapse;margin:10px 0}.paper .kv td{padding:7px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}.paper .kv td.n{text-align:right;font-variant-numeric:tabular-nums}.paper .kv small{color:#64748b}
 .paper>p{margin:10px 0;line-height:1.55}
 .fbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .fbar b{font-size:.8rem;color:var(--pri);min-width:24px;font-style:italic}
 .fbar input{flex:1;border:0!important;background:transparent!important;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;padding:6px 4px!important;min-height:0!important;box-shadow:none!important}
 .ji input.hasf{background-image:linear-gradient(225deg,var(--pri) 7px,transparent 7px)!important}
+/* Journal facon tableur */
+table.j{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;border:1px solid var(--line);border-radius:0}
+table.j th,table.j td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.j thead th{background:var(--soft);font-size:13px;font-weight:700;text-align:left}
+table.j thead th:nth-child(1),table.j thead th:nth-child(2){width:12%}
+table.j thead th:nth-child(4),table.j thead th:nth-child(5){width:19%;text-align:right}
+table.j td.a{width:auto;white-space:nowrap}
+table.j td.n{white-space:nowrap}
+table.j tr.t td{border-top:2px solid var(--ink)}
+table.j tr.cr td.l{padding-left:30px}
+table.j tbody tr:not(.t):hover td{background:color-mix(in srgb,var(--pri) 6%,transparent)}
+@media (max-width:640px){table.j{font-size:13.5px}table.j th,table.j td{padding:6px}}
 </style>
 </head>
 <body>
@@ -906,14 +918,14 @@ M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all==
 <div class="gh"><div><h1>${EX.all?`${EX.all=="faibles"?"Points faibles":"Sujet blanc"} · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs">${EX.all?`<span>Temps<b id="chr">${chr()}</b></span>`:""}<span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
 <div class="chips" style="margin:10px 0 18px"><button class="chip ${EX.mode=="s"?"on":""}" data-exm="s">Je fais les écritures</button><button class="chip ${EX.mode=="v"?"on":""}" data-exm="v">Je regarde la correction</button>${GENH[id]||EX.all?`<button class="chip ${EX.hard?"on":""}" data-exh>Niveau difficile</button>`:""}</div>
 <div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p><p class="note" style="margin:6px 0 0">Astuce : tape <b>=</b> pour calculer, comme dans Excel : <b>=875*0,98</b>, <b>=D1*20%</b>, <b>=SOMME(D1:D3)</b>, ou <b>=SOMME</b> pour reprendre le total de l'autre colonne (pratique pour le 401 ou le 411). Pendant une formule, clique sur une autre case pour l'ajouter.</p></div>
-${EX.mode=="s"?(x.calc?`<div class="eg"><h3>Calculs à justifier</h3>${x.calc.map((c,i)=>`<label class="cr"><span>${c.l}</span><input data-ci="${i}" inputmode="decimal"></label>`).join("")}</div>`:"")+(x.sql?`<div class="eg"><h3>Ta requête</h3><textarea id="sq" rows="7" spellcheck="false" placeholder="SELECT …"></textarea><div class="row" style="margin-top:8px"><button class="btn g s" id="sqr">Exécuter</button><span class="note" id="sqs" style="margin:0"></span></div><div id="sqo"></div></div>`:"")+x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div><div class="er" id="erc"></div>`:""}
+${EX.mode=="s"?(x.calc?`<div class="eg"><h3>Calculs à justifier</h3>${x.calc.map((c,i)=>`<label class="crw"><span>${c.l}</span><input data-ci="${i}" inputmode="decimal"></label>`).join("")}</div>`:"")+(x.sql?`<div class="eg"><h3>Ta requête</h3><textarea id="sq" rows="7" spellcheck="false" placeholder="SELECT …"></textarea><div class="row" style="margin-top:8px"><button class="btn g s" id="sqr">Exécuter</button><span class="note" id="sqs" style="margin:0"></span></div><div id="sqo"></div></div>`:"")+x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div><div class="er" id="erc"></div>`:""}
 <div id="exs">${EX.shown?exSol():""}</div>
 <div class="row" style="margin-top:16px"><button class="btn ${EX.shown?"":"g"}" id="exn">${EX.all&&EX.i<n-1?"Document suivant":EX.all?"Voir le résultat":"Nouveau document"}</button>${EX.all?"":`<a class="btn g" href="#${id}">Revoir la fiche</a>`}</div></div></div>
 <datalist id="accl">${[...new Map([...(typeof FL!="undefined"?FL.map(f=>[String(f[0]),strip(f[1])]):[]),...Object.entries(ACCN)])].map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join("")}</datalist>`}
 const exSol=()=>{const x=EX.cur;return`<div class="gres g" style="background:var(--bg);border:1px solid var(--line)"><h3>Correction</h3>${x.calc?`<div class="scroll"><table class="pt"><thead><tr><th>Élément</th><th class="n">Résultat</th><th>Justification</th></tr></thead><tbody>${x.calc.map(c=>`<tr><td>${c.l}</td><td class="n"><b>${c.txt??fmt(c.v)}</b></td><td>${c.j||""}</td></tr>`).join("")}</tbody></table></div>`:""}${x.sql?`<pre class="code">${esc(x.sql.a)}</pre>`:""}${x.sol.length?journal(x.sol):""}<ul class="lg">${(x.nt||[]).filter(Boolean).map(t=>`<li>${t}</li>`).join("")}</ul></div>`};
 const acOk=(a,b)=>a&&b&&a.length>=3&&b.length>=3&&(a.startsWith(b)||b.startsWith(a))&&!(/^445/.test(a)&&a.length>=5&&b.length>=5&&a.slice(0,5)!=b.slice(0,5));
 async function exCheck(){let all=true;const x=EX.cur;
-if(x.calc){let n=0;x.calc.forEach((c,i)=>{const inp=M.querySelector(`[data-ci="${i}"]`),v=num(inp.value),ok=v!==null&&Math.abs(v-c.v)<=(c.tol??0.06);inp.closest(".cr").className="cr "+(ok?"ok":"ko");if(!ok)n++});if(n)all=false;$("#erc").innerHTML=n?`<p class="kom">${n} calcul${n>1?"s":""} faux ou manquant${n>1?"s":""}.</p>`:`<p class="okm">Tous les calculs sont justes.</p>`}
+if(x.calc){let n=0;x.calc.forEach((c,i)=>{const inp=M.querySelector(`[data-ci="${i}"]`),v=num(inp.value),ok=v!==null&&Math.abs(v-c.v)<=(c.tol??0.06);inp.closest(".crw").className="crw "+(ok?"ok":"ko");if(!ok)n++});if(n)all=false;$("#erc").innerHTML=n?`<p class="kom">${n} calcul${n>1?"s":""} faux ou manquant${n>1?"s":""}.</p>`:`<p class="okm">Tous les calculs sont justes.</p>`}
 if(x.sql){const r=await sqlCheck();if(!r)all=false}
 EX.cur.sol.forEach((e,k)=>{const g=M.querySelector(`[data-g="${k}"]`),rows=[...g.querySelectorAll("tbody tr")],st=new Map();
 rows.forEach(tr=>{const a=tr.querySelector(".ia").value.trim(),v=(num(tr.querySelector(".id").value)||0)-(num(tr.querySelector(".ic").value)||0);tr.className="";if(a)st.set(a,r2((st.get(a)||0)+v))});
