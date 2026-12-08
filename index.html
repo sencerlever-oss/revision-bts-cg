@@ -266,6 +266,8 @@ code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);paddi
 .ji td.sold.ok{color:var(--ok)}.ji td.sold.ko{color:var(--bad)}
 .ji .fx{position:absolute;left:4px;top:calc(100% - 4px);z-index:5;background:var(--ink);color:var(--bg);font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
 .cr .fx{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--pri)}.fx.bad{opacity:.75}
+.paper table.kv{width:100%;border-collapse:collapse;margin:10px 0}.paper .kv td{padding:7px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}.paper .kv td.n{text-align:right;font-variant-numeric:tabular-nums}.paper .kv small{color:#64748b}
+.paper>p{margin:10px 0;line-height:1.55}
 </style>
 </head>
 <body>
@@ -1053,6 +1055,130 @@ sol:[G1(["Correction",merge([["411","",2*ttc],["707","",-h],["706","",-h],["4457
 nt:["Sens inversé : il faut corriger deux fois le montant (une fois pour annuler, une fois pour enregistrer).",`Annulation de l'erreur : le 411 crédité devient débité, le 707 et la 44571 débités à tort sont crédités. Puis bonne écriture : 411 au débit, 706 et 44571 au crédit.`]}};
 function __genh(){return GENH}
 function __sql(q,c){return sqlExec(q,c)}
+
+// Régularisations : CAP/PAR, CCA/PCA, effets de commerce
+{const X={"4098":"Fournisseurs – RRR à obtenir, avoirs non encore reçus","4198":"Clients – RRR à accorder, avoirs à établir","609":"Rabais, remises et ristournes obtenus sur achats","709":"Rabais, remises et ristournes accordés","486":"Charges constatées d'avance","487":"Produits constatés d'avance","403":"Fournisseurs – effets à payer","413":"Clients – effets à recevoir","5113":"Effets à l'encaissement","5114":"Effets à l'escompte","6616":"Intérêts bancaires et sur opérations de financement (escompte)","627":"Services bancaires et assimilés","616":"Primes d'assurance","6132":"Locations immobilières","6156":"Maintenance","7083":"Locations diverses","4686":"Charges à payer (divers)","4687":"Produits à recevoir (divers)","2768":"Intérêts courus sur créances","6061":"Fournitures non stockables (eau, énergie)","4081":"Fournisseurs – factures non parvenues","4181":"Clients – factures à établir","44586":"TVA sur factures non parvenues","44587":"TVA sur factures à établir","4282":"Dettes provisionnées pour congés à payer","4382":"Charges sociales sur congés à payer","6412":"Congés payés","6451":"Cotisations à l'URSSAF","706":"Prestations de services","411":"Clients","401":"Fournisseurs","512":"Banque","44566":"TVA déductible sur autres biens et services"};for(const k in X)if(!ACCN[k])ACCN[k]=X[k]}
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const FIN=(m,y)=>`${new Date(y,m,0).getDate()}/${String(m).padStart(2,"0")}/${y}`;
+const BANK=["Crédit Mutuel","BNP Paribas","Caisse d'Épargne","LCL","Crédit Agricole"];
+const ldoc=(from,title,date,body)=>`<div class="paper"><div class="ph"><div><b>${from[0]}</b><small>${from[1]||""}</small></div><div class="pt2"><b>${title}</b><small>${date}</small></div></div>${body}</div>`;
+const tb=rows=>`<table class="kv">${rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[2]?"<b>":""}${typeof r[1]=="number"?eu(r[1]):r[1]}${r[2]?"</b>":""}</td></tr>`).join("")}</table>`;
+const lcr=(tr,te,M,ech,dc,acc,fn)=>`<div class="paper"><div class="ph"><div><b>LETTRE DE CHANGE RELEVÉ</b><small>N° LCR-${ri(10000,99999)}</small></div><div class="pt2"><b>${eu(M)}</b><small>Échéance : ${ech}</small></div></div>${tb([["Tireur (créancier)",`${tr[0]}<br><small>${tr[1]}</small>`],["Tiré (débiteur)",`${te[0]}<br><small>${te[1]}</small>`],["Créée le",dc],["Objet",`Règlement de la facture n° ${fn}`]])}${acc?`<p class="pf"><b>Bon pour acceptation</b> : signé par le tiré.</p>`:""}</div>`;
+
+// ---------- Fiches ----------
+{const cap=K.find(k=>k.id=="ctl-cap");Object.assign(cap,{t:"Charges à payer et produits à recevoir",
+lg:["Principe d'<mark>indépendance des exercices</mark> : tout ce qui concerne N est enregistré en N, même si la pièce (facture, avoir) arrive en N+1.","<b>Charges à payer</b> (dette, au crédit) : facture non parvenue <b>4081</b> (TVA en 44586), congés payés <b>4282</b> et charges sociales <b>4382</b>, impôts <b>4486</b>, intérêts courus sur emprunt <b>1688</b>, divers <b>4686</b>.","<b>Produits à recevoir</b> (créance, au débit) : facture à établir <b>4181</b> (TVA en 44587), intérêts courus à recevoir <b>2768</b>, divers <b>4687</b>.","Les avoirs marchent à l'envers : avoir <b>à recevoir</b> d'un fournisseur = créance <b>4098</b> (on diminue la charge avec 609) ; avoir <b>à établir</b> pour un client = dette <b>4198</b> (on diminue le produit avec 709).","Au 1er jour de N+1, on <mark>extourne</mark> (contre-passe) toutes ces écritures, puis on enregistre les vraies pièces normalement."],
+ecr:[{t:"31/12/N : marchandises reçues, facture non parvenue 3 000 HT",l:[["607","Achats de marchandises",3000],["44586","TVA sur factures non parvenues",600],["4081","Fournisseurs – factures non parvenues",-3600]]},
+{t:"31/12/N : travaux terminés chez un client, facture à établir 2 000 HT",l:[["4181","Clients – factures à établir",2400],["706","Prestations de services",-2000],["44587","TVA sur factures à établir",-400]]},
+{t:"31/12/N : ristourne à recevoir d'un fournisseur, 500 HT",l:[["4098","Fournisseurs – avoirs à recevoir",600],["609","RRR obtenus sur achats",-500],["44586","TVA sur factures non parvenues",-100]]},
+{t:"31/12/N : ristourne à accorder à un client, 300 HT",l:[["709","RRR accordés",300],["44587","TVA sur factures à établir",60],["4198","Clients – avoirs à établir",-360]]},
+{t:"31/12/N : congés payés à payer 4 000, charges sociales 1 800",l:[["6412","Congés payés",4000],["4282","Dettes provisionnées pour congés à payer",-4000],["6451","Cotisations à l'URSSAF",1800],["4382","Charges sociales sur congés à payer",-1800]]},
+{t:"1/01/N+1 : extourne de la facture non parvenue",l:[["4081","Fournisseurs – factures non parvenues",3600],["607","Achats de marchandises",-3000],["44586","TVA sur factures non parvenues",-600]]}],
+pg:["TVA d'une FNP : 44586, pas 44566 (elle ne devient déductible qu'à réception de la facture). FAE : 44587, pas 44571.","Avoir à recevoir : 4098 au <b>débit</b> (c'est une créance), 609 et 44586 au crédit.","Avoir à établir : 4198 au <b>crédit</b> (c'est une dette), 709 et 44587 au débit.","Ne pas oublier l'extourne au 1/01/N+1.","Charge à payer (pas encore payée, dette) ≠ charge constatée d'avance (déjà enregistrée mais concerne N+1, compte 486)."],
+qcm:[{q:"Facture non parvenue au 31/12 : compte de dette ?",o:["401","4081","4181"],a:1,e:"4081 Fournisseurs – factures non parvenues."},
+{q:"Travaux finis en décembre, facture envoyée en janvier : compte ?",o:["4181","4081","487"],a:0,e:"4181 Clients – factures à établir (produit à recevoir)."},
+{q:"Ristourne promise par un fournisseur, avoir pas encore reçu :",o:["4198 au crédit","4098 au débit","609 au débit"],a:1,e:"Avoir à recevoir = créance sur le fournisseur : 4098 au débit, 609 et 44586 au crédit."},
+{q:"TVA sur une facture à établir :",o:["44571","44587","44586"],a:1,e:"44587 TVA sur factures à établir."},
+{q:"Au 1/01/N+1, ces écritures sont…",o:["Extournées","Conservées","Doublées"],a:0,e:"On les contre-passe pour ne pas compter deux fois la charge ou le produit."}]})
+const g=cap.g;
+K.splice(K.indexOf(cap)+1,0,
+{id:"ctl-cca",p:"CTL",g,t:"Charges et produits constatés d'avance",
+lg:["Une charge ou un produit a été enregistré en N mais <mark>concerne en partie N+1</mark> (assurance, loyer, abonnement, maintenance…).","On retire la part de N+1 : <b>charge constatée d'avance 486</b> (au débit, c'est un actif) ou <b>produit constaté d'avance 487</b> (au crédit, c'est une dette).","Calcul au prorata du temps : montant HT × mois de N+1 ÷ durée totale.","Toujours <mark>hors taxes</mark> : la TVA a déjà été traitée sur la facture et ne bouge pas.","On extourne au 1/01/N+1 : la charge ou le produit revient dans N+1."],
+ecr:[{t:"31/12/N : assurance 2 400 payée le 1/10/N pour un an, 9 mois concernent N+1",l:[["486","Charges constatées d'avance",1800],["616","Primes d'assurance",-1800]]},
+{t:"31/12/N : loyer facturé à un locataire le 1/12/N pour 3 mois, 3 000 HT",l:[["7083","Locations diverses",2000],["487","Produits constatés d'avance",-2000]]},
+{t:"1/01/N+1 : extourne de la charge constatée d'avance",l:[["616","Primes d'assurance",1800],["486","Charges constatées d'avance",-1800]]}],
+pg:["CCA et PCA se calculent sur le HT : jamais de TVA dans l'écriture.","On reprend le même compte de charge ou de produit que sur la facture d'origine.","Compte les mois de N+1 avec soin : du 1/10/N au 30/09/N+1, 9 mois sont en N+1.","CCA (déjà enregistrée, concerne N+1) ≠ charge à payer (concerne N, pas encore enregistrée)."],
+qcm:[{q:"Assurance payée d'avance pour N+1 : compte au 31/12 ?",o:["486","487","4686"],a:0,e:"486 Charges constatées d'avance, au débit."},
+{q:"Loyer encaissé d'avance pour N+1 :",o:["4687 au débit","487 au crédit","486 au débit"],a:1,e:"Produit constaté d'avance : 487 au crédit, le compte de produit au débit."},
+{q:"Prime 1 200 du 1/11/N au 31/10/N+1 : CCA ?",o:["200","1 000","1 200"],a:1,e:"10 mois sur 12 concernent N+1 : 1 200 × 10/12 = 1 000."},
+{q:"La TVA dans une CCA…",o:["Est régularisée en 44566","N'apparaît pas","Va en 44586"],a:1,e:"Les CCA et PCA sont en HT, la TVA ne bouge pas."}]},
+{id:"ctl-effets",p:"CTL",g,t:"Effets de commerce (effets à payer, à recevoir)",
+lg:["Un effet (LCR, billet à ordre) remplace une créance ou une dette par une promesse de paiement à une <mark>date d'échéance</mark>.","Chez le <b>fournisseur (tireur)</b> : la créance client 411 devient un <b>effet à recevoir 413</b>. Chez le <b>client (tiré)</b> : la dette 401 devient un <b>effet à payer 403</b>.","Le tireur peut <b>garder</b> l'effet, le <b>remettre à l'encaissement</b> (5113, payé à l'échéance) ou le <b>remettre à l'escompte</b> (5114, payé tout de suite par la banque moins les agios).","Agios d'escompte = valeur nominale × taux × jours ÷ 36 000 (compte 6616). Commissions bancaires en 627, avec TVA déductible 44566.","Effet impayé : on revient à la créance client (411) et les frais restent en 627."],
+ecr:[{t:"Client accepte une LCR de 4 800 (tireur)",l:[["413","Clients – effets à recevoir",4800],["411","Clients",-4800]]},
+{t:"Remise de l'effet à l'encaissement",l:[["5113","Effets à l'encaissement",4800],["413","Clients – effets à recevoir",-4800]]},
+{t:"Avis de crédit à l'échéance, frais 10 HT",l:[["512","Banque",4788],["627","Services bancaires et assimilés",10],["44566","TVA déductible sur ABS",2],["5113","Effets à l'encaissement",-4800]]},
+{t:"Chez le client (tiré) : acceptation de la LCR",l:[["401","Fournisseurs",4800],["403","Fournisseurs – effets à payer",-4800]]},
+{t:"Chez le client : paiement à l'échéance",l:[["403","Fournisseurs – effets à payer",4800],["512","Banque",-4800]]}],
+pg:["413 et 403 reprennent le montant TTC : pas de TVA en plus à l'acceptation.","Remise à l'encaissement : 5113. Remise à l'escompte : 5114. Ne pas les mélanger.","Agios : 6616 (charge financière). Commissions : 627 + TVA 44566.","Jours d'escompte : de la date de remise à l'échéance (année de 360 jours)."],
+qcm:[{q:"Le client accepte une LCR : chez le fournisseur on débite…",o:["413","403","5113"],a:0,e:"413 Clients – effets à recevoir, au crédit de 411."},
+{q:"Chez le client, l'acceptation de l'effet donne…",o:["401 au crédit","403 au crédit","413 au débit"],a:1,e:"401 au débit, 403 Fournisseurs – effets à payer au crédit."},
+{q:"Effet remis à l'escompte : compte ?",o:["5113","5114","512"],a:1,e:"5114 Effets à l'escompte."},
+{q:"Agios : 6 000 à 6 % pendant 60 jours",o:["60","360","36"],a:0,e:"6 000 × 6 × 60 ÷ 36 000 = 60."}]})}
+
+// ---------- Exercices : charges à payer / produits à recevoir ----------
+{const old=GEN["ctl-cap"];
+const fae=()=>{const c=pick(FR),ht=ri(12,90)*50,tv=r2(ht*.2),d=dd(ri(14,30),12),art=pick(["Agencement d'une boutique sur mesure","Réparation et vernissage de mobilier","Pose d'étagères et de comptoirs"]);
+return{doc:paper({kind:"PROCÈS-VERBAL DE FIN DE TRAVAUX",num:"PV-"+ri(100,999),date:"Le "+d,from:[ME.n,ME.a,ME.tv],to:c,toLbl:"Client",lines:[[art,1,ht]],rows:[["Montant HT convenu",ht]],foot:`Travaux terminés et réceptionnés sans réserve le ${d}. La facture sera établie et envoyée en janvier 2027.`}),
+q:"Au 31/12/2026, la facture n'est pas encore établie. Passe l'écriture d'inventaire chez SARL Atelier Morel.",
+sol:[G1(["31/12/2026 : facture à établir",[["4181","",r2(ht+tv)],["706","",-ht],["44587","",-tv]]])],
+nt:["Les travaux sont faits en 2026 : le produit appartient à 2026.","Facture pas encore établie : 4181 au lieu de 411, et TVA en 44587 au lieu de 44571. Extourne le 01/01/2027."]}};
+const avr=()=>{const f=pick(FR),Y=ri(40,200)*500,x=pick([1,2,3]),h=r2(Y*x/100),tv=r2(h*.2);
+return{doc:ldoc(f,"COURRIER","Le "+dd(ri(20,30),12),`<p>À l'attention de ${ME.n}</p><p>Vos achats de marchandises chez nous ont atteint <b>${eu(Y)} HT</b> en 2026. Comme prévu dans nos conditions commerciales, vous bénéficiez d'une ristourne de fin d'année de <b>${x} %</b>.</p><p>L'avoir correspondant vous sera adressé courant janvier 2027.</p>`),
+q:"Au 31/12/2026, l'avoir n'est pas encore reçu. Passe l'écriture d'inventaire.",
+calc:[{l:"Montant HT de la ristourne",v:h,j:`${fmt(Y)} × ${x} %`},{l:"TVA correspondante",v:tv,j:`${fmt(h)} × 20 %`}],
+sol:[G1(["31/12/2026 : avoir à recevoir",[["4098","",r2(h+tv)],["609","",-h],["44586","",-tv]]])],
+nt:["La ristourne porte sur les achats de 2026 : elle doit diminuer les charges de 2026.","Avoir à recevoir = créance sur le fournisseur : 4098 au débit. La TVA à reverser va au crédit de 44586."]}};
+const ave=()=>{const c=pick(FR),Y=ri(30,160)*500,x=pick([1,1.5,2,3]),h=r2(Y*x/100),tv=r2(h*.2);
+return{doc:ldoc([ME.n,ME.a],"NOTE INTERNE","Le 31/12/2026",`<p>Le client <b>${c[0]}</b> a réalisé <b>${eu(Y)} HT</b> de travaux avec nous en 2026. Il a droit à une ristourne de <b>${String(x).replace(".",",")} %</b> sur ce montant.</p><p>L'avoir ne sera établi qu'en janvier 2027.</p>`),
+q:"Passe l'écriture d'inventaire au 31/12/2026.",
+calc:[{l:"Montant HT de la ristourne",v:h,j:`${fmt(Y)} × ${String(x).replace(".",",")} %`},{l:"TVA correspondante",v:tv,j:`${fmt(h)} × 20 %`}],
+sol:[G1(["31/12/2026 : avoir à établir",[["709","",h],["44587","",tv],["4198","",-r2(h+tv)]]])],
+nt:["La ristourne concerne le chiffre d'affaires 2026 : elle diminue les produits de 2026 (709).","Avoir à établir = dette envers le client : 4198 au crédit."]}};
+const cpx=()=>{const n=ri(3,8),cp=ri(20,90)*100,tx=pick([40,42,44,45]),ch=r2(cp*tx/100);
+return{doc:ldoc([ME.n,"Service paie"],"ÉTAT DES CONGÉS PAYÉS","Au 31/12/2026",`<p>${n} salariés. Congés acquis au 31/12/2026 et non encore pris :</p>${tb([["Indemnités de congés payés à verser",cp],["Taux des charges patronales",tx+" %"]])}`),
+q:"Passe les écritures d'inventaire relatives aux congés payés.",
+calc:[{l:"Charges sociales sur congés",v:ch,j:`${fmt(cp)} × ${tx} %`}],
+sol:[G1(["31/12/2026 : congés payés à payer",[["6412","",cp],["4282","",-cp],["6451","",ch],["4382","",-ch]]])],
+nt:["Les congés sont acquis en 2026 : la charge appartient à 2026.","Dettes : 4282 pour les congés, 4382 pour les charges sociales."]}};
+GEN["ctl-cap"]=()=>pick([old,fae,avr,ave,cpx])()}
+
+// ---------- Exercices : CCA / PCA ----------
+const per=()=>{const dur=pick([3,6,12,12]),m=ri(Math.max(14-dur,2),12),mN1=m+dur-1-12,mens=ri(4,60)*10*(dur==3?3:1),ht=mens*dur;const em=m+dur-1-12;return{dur,m,mN1,ht,ca:r2(ht*mN1/dur),deb:dd(1,m),fin:FIN(em,2027)}};
+const ccaG=()=>{const p=per(),it=pick([["Prime d'assurance multirisque des locaux","616",0,"Assurances"],["Loyer du local commercial","6132",1,"SCI"],["Contrat de maintenance des machines","6156",1,"Maintenance"]]),f=pick(FR),tv=it[2]?r2(p.ht*.2):0;
+return{doc:paper({kind:it[2]?"FACTURE":"AVIS D'ÉCHÉANCE",num:"F26-"+ri(1000,9999),date:"Le "+p.deb,from:it[3]=="Assurances"?["Mutuelle Atlantique Assurances","8 cours de l'Intendance, 33000 Bordeaux"]:f,to:[ME.n,ME.a],lines:[[`${it[0]} du ${p.deb} au ${p.fin}`,1,p.ht]],rows:it[2]?[["Total HT",p.ht],["TVA 20 %",tv],["Net à payer",r2(p.ht+tv),"b"]]:[["Prime TTC (taxe d'assurance incluse, pas de TVA)",p.ht,"b"]],foot:"Payable à réception."}),
+q:"Cette pièce a été enregistrée en charge à sa réception en 2026. Au 31/12/2026, passe l'écriture de régularisation.",
+calc:[{l:"Nombre de mois concernant 2027",v:p.mN1,tol:0,txt:p.mN1+" mois",j:`du 01/01/2027 au ${p.fin}`},{l:"Charge constatée d'avance",v:p.ca,j:`${fmt(p.ht)} × ${p.mN1}/${p.dur}`}],
+sol:[G1(["31/12/2026 : charge constatée d'avance",[["486","",p.ca],[it[1],"",-p.ca]]])],
+nt:[`Période du ${p.deb} au ${p.fin} : ${p.dur} mois, dont ${p.mN1} en 2027.`,"Calcul sur le HT : la TVA ne bouge pas.","On crédite le même compte de charge que sur la facture. Extourne le 01/01/2027."]}};
+const pcaG=()=>{const p=per(),c=pick(FR),it=pick([["Location d'un atelier","7083"],["Contrat d'entretien du mobilier","706"]]),tv=r2(p.ht*.2);
+return{doc:paper({kind:"FACTURE",num:"F26-"+ri(1000,9999),date:"Le "+p.deb,from:[ME.n,ME.a,ME.tv],to:c,lines:[[`${it[0]} du ${p.deb} au ${p.fin}`,1,p.ht]],rows:[["Total HT",p.ht],["TVA 20 %",tv],["Net à payer",r2(p.ht+tv),"b"]]}),
+q:"SARL Atelier Morel a enregistré cette facture de vente en produit en 2026. Au 31/12/2026, passe l'écriture de régularisation.",
+calc:[{l:"Nombre de mois concernant 2027",v:p.mN1,tol:0,txt:p.mN1+" mois",j:`du 01/01/2027 au ${p.fin}`},{l:"Produit constaté d'avance",v:p.ca,j:`${fmt(p.ht)} × ${p.mN1}/${p.dur}`}],
+sol:[G1(["31/12/2026 : produit constaté d'avance",[[it[1],"",p.ca],["487","",-p.ca]]])],
+nt:[`${p.mN1} mois sur ${p.dur} concernent 2027 : cette part du produit est retirée de 2026.`,"487 au crédit (dette : le service reste à rendre). Calcul en HT. Extourne le 01/01/2027."]}};
+GEN["ctl-cca"]=()=>pick([ccaG,pcaG])();
+GENH["ctl-cca"]=()=>{const a=per(),b=per(),e=ri(8,40)*25,f=pick(FR);
+return{doc:ldoc([ME.n,"Chef comptable"],"TRAVAUX D'INVENTAIRE","Au 31/12/2026",`<ol class="lg"><li>Prime d'assurance de ${eu(a.ht)} payée le ${a.deb}, pour la période du ${a.deb} au ${a.fin} (compte 616).</li><li>Loyer d'un atelier facturé à un locataire le ${b.deb}, ${eu(b.ht)} HT pour la période du ${b.deb} au ${b.fin} (compte 7083).</li><li>Électricité de décembre (${f[0]}) : facture attendue en janvier, estimée à ${eu(e)} HT.</li><li>Une facture de publicité de ${eu(ri(5,30)*100)} HT reçue et payée le 15/12/2026 pour une campagne de décembre.</li></ol>`),
+q:"Niveau difficile : passe les écritures d'inventaire nécessaires. Attention : tout n'est pas à régulariser.",
+calc:[{l:"Charge constatée d'avance (assurance)",v:a.ca,j:`${fmt(a.ht)} × ${a.mN1}/${a.dur}`},{l:"Produit constaté d'avance (loyer)",v:b.ca,j:`${fmt(b.ht)} × ${b.mN1}/${b.dur}`}],
+sol:[G1(["Charge constatée d'avance",[["486","",a.ca],["616","",-a.ca]]]),G1(["Produit constaté d'avance",[["7083","",b.ca],["487","",-b.ca]]]),G1(["Facture non parvenue",[["6061","",e],["44586","",r2(e*.2)],["4081","",-r2(e*1.2)]]])],
+nt:["Assurance et loyer : seule la part de 2027 est retirée, en HT.","Électricité de décembre : charge de 2026 sans facture, donc charge à payer (4081, TVA en 44586).","Publicité : facture reçue, campagne en décembre, déjà enregistrée en 2026 : rien à faire. C'est le piège."]}};
+
+// ---------- Exercices : effets de commerce ----------
+{const base=()=>{const c=pick(FR),M=ri(20,180)*60,m=ri(9,11),fn="F26-"+ri(1000,9999);return{c,M,fn,dc:dd(ri(1,10),m),ech:dd(ri(10,28),m+1)}};
+const e1=()=>{const b=base();return{doc:lcr([ME.n,ME.a],b.c,b.M,b.ech,b.dc,1,b.fn),
+q:`Le client ${b.c[0]} a renvoyé cette LCR acceptée. Enregistre l'opération chez SARL Atelier Morel (le tireur).`,
+sol:[G1(["Acceptation de la LCR",[["413","",b.M],["411","",-b.M]]])],
+nt:["La créance client devient un effet à recevoir : 413 au débit, 411 au crédit.","Même montant TTC : la TVA a déjà été comptée sur la facture."]}};
+const e2=()=>{const b=base(),bk=pick(BANK),fr=pick([6,8,10,12]),tf=r2(fr*.2),net=r2(b.M-fr-tf);return{doc:lcr([ME.n,ME.a],b.c,b.M,b.ech,b.dc,1,b.fn)+ldoc([bk,"Agence Bordeaux Centre"],"AVIS DE CRÉDIT","Le "+b.ech,`<p>Encaissement de l'effet tiré sur ${b.c[0]}, remis à l'encaissement le ${b.dc}.</p>${tb([["Valeur nominale",b.M],["Frais d'encaissement HT",fr],["TVA 20 % sur frais",tf],["Net porté au crédit de votre compte",net,1]])}`),
+q:"La LCR acceptée a été remise à l'encaissement, puis payée à l'échéance. Passe les deux écritures chez le tireur.",
+sol:[G1(["Remise à l'encaissement",[["5113","",b.M],["413","",-b.M]]]),G1(["Avis de crédit à l'échéance",[["512","",net],["627","",fr],["44566","",tf],["5113","",-b.M]]])],
+nt:["Remise à l'encaissement : l'effet passe de 413 à 5113.","À l'échéance, la banque crédite le nominal moins les frais : frais en 627, TVA déductible en 44566."]}};
+const e3=()=>{const b=base(),bk=pick(BANK),t=pick([4,4.5,5,6]),j=ri(20,75),ag=r2(b.M*t*j/36000),co=pick([10,12,15]),tc=r2(co*.2),net=r2(b.M-ag-co-tc);return{doc:lcr([ME.n,ME.a],b.c,b.M,b.ech,b.dc,1,b.fn)+ldoc([bk,"Agence Bordeaux Centre"],"BORDEREAU D'ESCOMPTE","Le "+b.dc,`${tb([["Valeur nominale",b.M],[`Agios (taux ${String(t).replace(".",",")} %, ${j} jours)`,ag],["Commission d'endos HT",co],["TVA 20 % sur commission",tc],["Net porté au crédit de votre compte",net,1]])}`),
+q:"SARL Atelier Morel remet cette LCR à l'escompte. Passe la remise puis le bordereau d'escompte.",
+sol:[G1(["Remise à l'escompte",[["5114","",b.M],["413","",-b.M]]]),G1(["Bordereau d'escompte",[["512","",net],["6616","",ag],["627","",co],["44566","",tc],["5114","",-b.M]]])],
+nt:[`Agios : ${fmt(b.M)} × ${String(t).replace(".",",")} × ${j} ÷ 36 000 = ${fmt(ag)} (6616, charge financière, sans TVA).`,"Commission : 627, avec TVA déductible 44566."]}};
+const e4=()=>{const b=base(),f=pick(FR);return{doc:lcr(f,[ME.n,ME.a],b.M,b.ech,b.dc,1,b.fn)+ldoc([pick(BANK),"Relevé de compte de "+ME.n],"EXTRAIT DE RELEVÉ","Le "+b.ech,tb([[`Paiement LCR ${f[0]}, échéance ${b.ech}`,"− "+eu(b.M)]])),
+q:`SARL Atelier Morel est cette fois le client (tiré). Passe l'acceptation de la LCR de ${f[0]}, puis son paiement à l'échéance.`,
+sol:[G1(["Acceptation de la LCR",[["401","",b.M],["403","",-b.M]]]),G1(["Paiement à l'échéance",[["403","",b.M],["512","",-b.M]]])],
+nt:["Chez le tiré, la dette fournisseur devient un effet à payer : 401 au débit, 403 au crédit.","À l'échéance : 403 au débit, 512 au crédit."]}};
+GEN["ctl-effets"]=()=>pick([e1,e2,e3,e4])();
+GENH["ctl-effets"]=()=>{const b=base(),c2=pick(FR),M2=ri(10,90)*60,bk=pick(BANK),t=pick([4,4.5,5,6]),d1=new Date(2026,ri(9,10),ri(1,20)),d2=new Date(d1.getTime()+ri(25,80)*864e5),j=Math.round((d2-d1)/864e5),ag=r2(b.M*t*j/36000),co=pick([10,12,15]),tc=r2(co*.2),net=r2(b.M-ag-co-tc),fi=pick([12,15,18]),fs=d=>d.toLocaleDateString("fr-FR");
+return{doc:lcr([ME.n,ME.a],b.c,b.M,fs(d2),b.dc,1,b.fn)+ldoc([bk,"Agence Bordeaux Centre"],"BORDEREAU D'ESCOMPTE","Le "+fs(d1),`${tb([["Valeur nominale",b.M],["Date de remise",fs(d1)],["Échéance",fs(d2)],["Taux d'escompte",String(t).replace(".",",")+" %"],["Commission d'endos HT",co],["TVA sur commission","20 %"]])}<p class="note">Agios calculés au jour près sur une année de 360 jours.</p>`)+ldoc([bk,"Agence Bordeaux Centre"],"AVIS D'IMPAYÉ","Le "+dd(ri(20,30),12),`<p>L'effet de ${eu(M2)} tiré sur ${c2[0]}, remis à l'encaissement, est revenu impayé.</p>${tb([["Frais d'impayé HT",fi],["TVA 20 %",r2(fi*.2)]])}`),
+q:"Niveau difficile : calcule les agios, passe la remise à l'escompte, le bordereau, puis l'impayé.",
+calc:[{l:"Nombre de jours",v:j,tol:0,txt:j+" jours",j:`du ${fs(d1)} au ${fs(d2)}`},{l:"Agios",v:ag,j:`${fmt(b.M)} × ${String(t).replace(".",",")} × ${j} ÷ 36 000`},{l:"Net crédité",v:net,j:`${fmt(b.M)} − ${fmt(ag)} − ${fmt(co)} − ${fmt(tc)}`}],
+sol:[G1(["Remise à l'escompte",[["5114","",b.M],["413","",-b.M]]]),G1(["Bordereau d'escompte",[["512","",net],["6616","",ag],["627","",co],["44566","",tc],["5114","",-b.M]]]),G1(["Effet impayé",[["411","",M2],["5113","",-M2],["627","",fi],["44566","",r2(fi*.2)],["512","",-r2(fi*1.2)]]])],
+nt:["Jours : on compte du lendemain de la remise jusqu'à l'échéance incluse.","Impayé : l'effet sort de 5113 et la créance revient en 411. Les frais restent une charge (627)."]}}}
 
 const PC={P1:"#2f55d4",P2:"#d9480f",P3:"#c2255c",P4:"#0b7285",P5:"#a86b00",P6:"#6741d9",P7:"#495468",CTL:"#b45309"};
 const $=s=>document.querySelector(s);
