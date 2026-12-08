@@ -230,7 +230,25 @@ table.pt{font-size:15px}table.pt .n{text-align:right;font-variant-numeric:tabula
 .fi{break-inside:avoid;padding-top:18px}
 @media print{header.top,.ft,.noprint,#rp{display:none!important}body{font-size:12px}.fi h2{font-size:17px}table.j{font-size:11px}}
 
-</style>
+.paper{background:#fff;color:#1b1f27;border:1px solid #d9dde5;border-radius:6px;padding:22px 24px;margin-bottom:16px;box-shadow:0 10px 24px rgb(16 24 40/.1);font-size:14.5px;line-height:1.45}
+:root[data-theme=dark] .paper{box-shadow:0 10px 24px rgb(0 0 0/.5)}
+.paper .ph{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #1b1f27;padding-bottom:12px;margin-bottom:12px}
+.paper .ph b{display:block;font:700 17px "Bricolage Grotesque",system-ui}.paper small{display:block;color:#5b6476;font-size:12.5px}
+.paper .pt2{text-align:right}.paper .pt2 b{letter-spacing:.04em;color:#0b3440}
+.paper .pto{margin:0 0 14px auto;width:fit-content;min-width:45%;border:1px solid #d9dde5;border-radius:6px;padding:8px 12px}.paper .pto b{display:block}
+.paper table{font-size:13.5px}.paper th{color:#5b6476;background:#f3f5f8}.paper td,.paper th{border-color:#e3e6ec;padding:6px 8px}.paper .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.paper .ptot{width:auto;min-width:55%;margin:12px 0 0 auto}.paper .ptot td{padding:4px 8px}.paper .ptot tr.s td{font-weight:600}.paper .ptot tr.b td{font-weight:700;border-top:2px solid #1b1f27;font-size:15px}
+.paper .pf{margin:12px 0 0;font-size:12.5px;color:#5b6476}.paper p{margin:8px 0}
+.paper table.j{color:#1b1f27}.paper table.j td.n:nth-child(4){color:#1d4ed8}.paper table.j td.n:nth-child(5){color:#b45309}.paper table.j .t td{background:#f3f5f8}
+.exl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.docs{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:2px 6px 2px 2px}
+@media(max-width:1100px){.exl{grid-template-columns:1fr}.docs{position:static;max-height:none}}
+.cons{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--hl);border-radius:var(--r);padding:14px 18px}.cons p{margin:4px 0 0}
+.eg{margin-top:18px}.eg h3{margin-bottom:8px}
+table.ji td{padding:4px 6px;vertical-align:middle}table.ji input{padding:7px 9px;font-size:15.5px}table.ji td:first-child{width:110px}table.ji td:nth-child(3),table.ji td:nth-child(4){width:130px}table.ji input.id,table.ji input.ic{text-align:right;font-variant-numeric:tabular-nums}
+table.ji .lb{font-size:13.5px;color:var(--mute)}
+table.ji tr.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}table.ji tr.ko input{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--bg))}
+.okm{color:var(--ok);font-weight:600;margin:8px 0}.kom{color:var(--bad);margin:8px 0}</style>
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -621,11 +639,11 @@ const nat=a=>{a=String(a);for(let i=a.length;i>0;i--)if(NAT[a.slice(0,i)])return
 const why=x=>{const n=nat(x[0]),s=x[2]>0?"D":"C";if(!n)return"";return `<li><b>${x[0]}</b> au ${s=="D"?"débit":"crédit"} : ${n[0].charAt(0).toLowerCase()+n[0].slice(1)} qui <mark>${s==n[1]?"augmente":"diminue"}</mark>.</li>`};
 
 let ctlDone=null;const cdn=()=>ctlDone||(ctlDone=ld("bcg-ctl",[]));
-function ctlRoute(h){const k=K.find(x=>x.id==h);if(h=="controle")ctlHome();else if(h=="quiz")quiz();else if(h=="outils")outils();else if(h=="ctl-fiche")ctlFiche();else if(k)ctlTopic(k);else return false;return true}
+function ctlRoute(h){if(exRoute(h))return true;const k=K.find(x=>x.id==h);if(h=="controle")ctlHome();else if(h=="quiz")quiz();else if(h=="outils")outils();else if(h=="ctl-fiche")ctlFiche();else if(k)ctlTopic(k);else return false;return true}
 const RULE=`<div class="rule"><table><thead><tr><th>Le compte est…</th><th>Il augmente au</th><th>Il diminue au</th></tr></thead><tbody><tr><td>Actif (immobilisation, stock, créance, banque)</td><td class="d">Débit</td><td class="c">Crédit</td></tr><tr><td>Charge (classe 6)</td><td class="d">Débit</td><td class="c">Crédit</td></tr><tr><td>Passif (capitaux, emprunt, dette)</td><td class="c">Crédit</td><td class="d">Débit</td></tr><tr><td>Produit (classe 7)</td><td class="c">Crédit</td><td class="d">Débit</td></tr></tbody></table></div>`;
 function ctlHome(){const d=cdn(),n=d.length;
 M.innerHTML=`<section class="ch"><div><h1>Contrôle de demain</h1><p class="lead">Les 10 thèmes au programme, avec pour chacun la logique, les écritures types, les pièges et un mini-quiz. Coche un thème quand tu le maîtrises.</p>
-<div class="row"><a class="btn" href="#quiz">Quiz éclair</a><button class="btn g" id="cjeu">Jeu des écritures</button><a class="btn g" href="#outils">Outils de calcul</a><a class="btn g" href="#ctl-fiche">Fiche à imprimer</a></div></div>
+<div class="row"><a class="btn" href="#sujet">Sujet blanc : 10 factures</a><a class="btn g" href="#quiz">Quiz éclair</a><button class="btn g" id="cjeu">Jeu des écritures</button><a class="btn g" href="#outils">Outils de calcul</a><a class="btn g" href="#ctl-fiche">Fiche à imprimer</a></div></div>
 <div class="cprog"><b>${n}</b>/${K.length}<span>thèmes maîtrisés</span><div class="pb"><i style="width:${n/K.length*100}%"></i></div></div></section>
 <ol class="clist">${K.map(k=>`<li class="${d.includes(k.id)?"ok":""}"><a href="#${k.id}"><b>${k.t}</b><span>${k.ecr.length} écritures · ${k.qcm.length} questions</span></a></li>`).join("")}</ol>
 <section class="sec"><h2>La méthode pour toute écriture</h2><ol class="meth"><li>Quels comptes bougent ? Repère les tiers, la TVA, la charge ou le produit, le bien.</li><li>Chaque compte augmente-t-il ou diminue-t-il ?</li><li>Applique la règle du tableau ci-dessous.</li><li>Vérifie que total débit = total crédit.</li></ol>${RULE}</section>`;
@@ -636,7 +654,7 @@ M.innerHTML=`<div class="crumb"><a href="#accueil">Accueil</a> › <a href="#con
 <section class="sec"><h2>Écritures types</h2>${journal(k.ecr)}<details class="why"><summary>Pourquoi ce sens ? (1re écriture)</summary><ul>${k.ecr[0].l.map(why).join("")}</ul></details></section></div>
 <aside><section class="sec pg"><h2>Pièges à éviter</h2><ul>${k.pg.map(x=>`<li>${x}</li>`).join("")}</ul></section>
 <section class="sec"><h2>Mini-quiz</h2>${k.qcm.map((q,j)=>`<div class="cq" data-q="${j}"><p>${q.q}</p>${q.o.map((o,m)=>`<button data-m="${m}">${o}</button>`).join("")}<p class="ex" hidden></p></div>`).join("")}</section>
-<div class="row"><button class="btn" id="cplay">S'entraîner sur ce thème</button><button class="btn g" id="cdone">${ok?"✓ Maîtrisé":"Marquer comme maîtrisé"}</button></div></aside></div>
+<div class="row"><a class="btn" href="#ex-${k.id.slice(4)}">Exercice avec document</a><button class="btn g" id="cplay">Jeu sur ce thème</button><button class="btn g" id="cdone">${ok?"✓ Maîtrisé":"Marquer comme maîtrisé"}</button></div></aside></div>
 <nav class="pn">${pv?`<a href="#${pv.id}">‹ ${pv.t}</a>`:"<span></span>"}${nx?`<a href="#${nx.id}">${nx.t} ›</a>`:`<a href="#quiz">Quiz éclair ›</a>`}</nav>`;
 $("#cplay").onclick=()=>{gSel=k.id;sv("bcg-gsel",gSel);G=null;location.hash="jeu"};
 $("#cdone").onclick=e=>{const d=cdn(),j=d.indexOf(k.id);if(j<0)d.push(k.id);else d.splice(j,1);sv("bcg-ctl",d);e.target.textContent=j<0?"✓ Maîtrisé":"Marquer comme maîtrisé"};
@@ -707,6 +725,115 @@ function ctlBanner(){const d=cdn().length;const hr=M.querySelector(".hero");(hr|
 const ctlOpts=()=>`<optgroup label="Contrôle de demain"><option value="P:CTL" ${gSel=="P:CTL"?"selected":""}>Tous les thèmes du contrôle (${K.reduce((s,k)=>s+k.ecr.length,0)})</option>${K.map(k=>`<option value="${k.id}" ${gSel==k.id?"selected":""}>${k.t} (${k.ecr.length})</option>`).join("")}</optgroup>`;
 
 (()=>{const r=document.documentElement,set=t=>{r.dataset.theme=t;const b=document.getElementById('thm');if(b){b.textContent=t=='dark'?'☀':'☾';b.title=t=='dark'?'Passer en clair':'Passer en sombre'}};let t=localStorage.getItem('bcg-theme')||'light';set(t);addEventListener('DOMContentLoaded',()=>{});const b=document.createElement('button');b.id='thm';b.className='thm';b.setAttribute('aria-label','Changer de thème');const bar=document.querySelector('header.top .bar');if(bar)bar.append(b);set(t);b.onclick=()=>{t=t=='dark'?'light':'dark';localStorage.setItem('bcg-theme',t);set(t)}})();
+
+// ===== Exercices avec documents fictifs =====
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const dd=(d,m,y=2026)=>String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+y;
+const eu=v=>fmt(v)+" €";
+const ME={n:"SARL Atelier Morel",a:"12 rue des Tanneurs, 33000 Bordeaux",s:"812 456 123 00018",tv:"FR 45 812456123"};
+const FR=[["SAS Duval Équipements","4 avenue du Port, 17000 La Rochelle","FR 12 504118734"],["Ets Marchal","18 rue Gambetta, 87000 Limoges","FR 77 398201554"],["Lefort Distribution","Zone Actipôle, 31100 Toulouse","FR 03 451209876"],["SARL Garnier Pro","2 allée des Pins, 40000 Mont-de-Marsan","FR 64 789320145"],["Comptoir Roussel","55 cours Victor Hugo, 47000 Agen","FR 29 327845610"]];
+const UE=[["Müller Technik GmbH","Industriestraße 8, 70173 Stuttgart (Allemagne)","DE 284 117 562"],["Rossi Forniture S.r.l.","Via Roma 21, 20121 Milano (Italie)","IT 07264530961"],["García Suministros S.L.","Calle Mayor 14, 28013 Madrid (Espagne)","ES B87451236"],["De Vries Handel B.V.","Keizersgracht 120, Amsterdam (Pays-Bas)","NL 853746219B01"]];
+const IMB=[["Machine de découpe numérique","2154","28154","Matériel industriel"],["Ensemble de 6 ordinateurs portables","2183","28183","Matériel de bureau et informatique"],["Véhicule utilitaire Renault Trafic","2182","28182","Matériel de transport"]];
+const ACCN=Object.fromEntries(K.flatMap(k=>k.ecr.flatMap(e=>e.l.map(x=>[x[0],x[1]]))));
+Object.assign(ACCN,{"6156":"Maintenance","2183":"Matériel de bureau et informatique","28183":"Amortissements du matériel de bureau et informatique","2182":"Matériel de transport","28182":"Amortissements du matériel de transport","6064":"Fournitures administratives","606":"Achats non stockés de matières et fournitures","6811":"Dotations aux amortissements","4091":"Fournisseurs – avances et acomptes versés","4191":"Clients – avances et acomptes reçus","706":"Prestations de services","615":"Entretien et réparations"});
+const an=a=>(typeof FLM!="undefined"&&FLM[a])||ACCN[a]||"";
+// Document façon facture
+function paper(o){return`<div class="paper"><div class="ph"><div><b>${o.from[0]}</b><small>${o.from[1]}${o.from[2]?`<br>N° TVA : ${o.from[2]}`:""}</small></div><div class="pt2"><b>${o.kind}</b><small>${o.num?`N° ${o.num}<br>`:""}${o.date}</small></div></div>
+${o.to?`<div class="pto"><small>${o.toLbl||"Client"}</small><b>${o.to[0]}</b><small>${o.to[1]}${o.to[2]?`<br>N° TVA : ${o.to[2]}`:""}</small></div>`:""}
+${o.body||""}${o.lines?`<table class="pl"><thead><tr><th>Désignation</th>${o.noq?"":`<th class="n">Qté</th><th class="n">P.U. HT</th>`}<th class="n">Montant HT</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${l[0]}</td>${o.noq?"":`<td class="n">${l[1]}</td><td class="n">${fmt(l[2])}</td>`}<td class="n">${fmt(o.noq?l[1]:l[1]*l[2])}</td></tr>`).join("")}</tbody></table>`:""}
+${o.rows?`<table class="ptot">${o.rows.map(r=>`<tr class="${r[2]||""}"><td>${r[0]}</td><td class="n">${typeof r[1]=="number"?eu(r[1]):r[1]}</td></tr>`).join("")}</table>`:""}
+${o.foot?`<p class="pf">${o.foot}</p>`:""}</div>`}
+const G1=e=>({t:e[0],l:e[1].filter(x=>Math.abs(x[2])>0.004).map(x=>[x[0],an(x[0])||x[1]||"",r2(x[2])])});
+const GEN={
+"ctl-achat":()=>{const v=Math.random()<.5,q=ri(6,40),pu=ri(3,30)*5,br=q*pu,re=pick([0,5,10]),es=pick([0,2]),po=pick([0,45,80,120]),nc=r2(br*(1-re/100)),esc=r2(nc*es/100),nf=r2(nc-esc),ht=r2(nf+po),tv=r2(ht*.2),ttc=r2(ht+tv),art=pick(["Lot de chaises empilables","Carton de ramettes A4","Lampe d'atelier LED","Étagère métallique","Caisse à outils 120 pièces"]),f=pick(FR);
+const rows=[["Total brut",br],...(re?[[`Remise ${re} %`,-r2(br-nc)],["Net commercial",nc,"s"]]:[]),...(es?[[`Escompte ${es} % (paiement à 8 jours)`,-esc],["Net financier",nf,"s"]]:[]),...(po?[["Port facturé HT",po]]:[]),["Total HT",ht,"s"],["TVA 20 %",tv],["Net à payer TTC",ttc,"b"]];
+return{doc:paper({kind:"FACTURE",num:"F26-"+ri(1000,9999),date:"Le "+dd(ri(2,27),ri(1,11)),from:v?[ME.n,ME.a,ME.tv]:f,to:v?f:[ME.n,ME.a,ME.tv],lines:[[art,q,pu]],rows,foot:"Paiement à 30 jours fin de mois. Pas d'escompte en dehors des conditions indiquées."}),
+q:`Tu es comptable de ${ME.n}. Enregistre cette facture ${v?"de vente":"d'achat"} au journal.`,
+sol:[G1(["Facture "+(v?"de vente":"d'achat"),v?[["411","",ttc],["665","",esc],["707","",-nc],["7085","",-po],["44571","",-tv]]:[["607","",nc],["6241","",po],["44566","",tv],["401","",-ttc],["765","",-esc]]])],
+nt:[`Le ${v?"707":"607"} est au net commercial (${fmt(nc)}).`,es?`L'escompte de ${fmt(esc)} est un${v?"e charge financière (665)":" produit financier (765)"}.`:"",`TVA = ${fmt(ht)} × 20 % = ${fmt(tv)}.`]}},
+"ctl-acompte":()=>{const v=Math.random()<.5,ht=ri(30,90)*100,tv=r2(ht*.2),ttc=r2(ht+tv),ac=Math.round(ttc*.3/100)*100,f=pick(FR),m=ri(2,9),d1=dd(ri(2,12),m),d2=dd(ri(15,28),m+1),art=pick(["Lot de 20 fauteuils de bureau","Stock de pièces détachées","Lot de 50 cartons d'emballage renforcés"]);
+return{doc:paper({kind:"BON DE COMMANDE",num:"BC-"+ri(100,999),date:"Le "+d1,from:v?[ME.n,ME.a,ME.tv]:f,to:v?f:[ME.n,ME.a,ME.tv],lines:[[art,1,ht]],rows:[["Total HT",ht],["TVA 20 %",tv],["Total TTC",ttc,"s"],[`Acompte versé à la commande par virement le ${d1}`,ac,"b"]]})+paper({kind:"FACTURE",num:"F26-"+ri(1000,9999),date:"Le "+d2,from:v?[ME.n,ME.a,ME.tv]:f,to:v?f:[ME.n,ME.a,ME.tv],lines:[[art+" (livré le "+d2+")",1,ht]],rows:[["Total HT",ht],["TVA 20 %",tv],["Total TTC",ttc,"s"],[`Acompte reçu le ${d1}`,-ac],["Reste à payer",r2(ttc-ac),"b"]]}),
+q:`Tu es comptable de ${ME.n}. Enregistre : 1) ${v?"l'encaissement":"le versement"} de l'acompte, 2) la facture, 3) l'imputation de l'acompte.`,
+sol:v?[G1([d1+" : acompte reçu",[["512","",ac],["4191","",-ac]]]),G1([d2+" : facture",[["411","",ttc],["707","",-ht],["44571","",-tv]]]),G1(["Imputation de l'acompte",[["4191","",ac],["411","",-ac]]])]:[G1([d1+" : acompte versé",[["4091","",ac],["512","",-ac]]]),G1([d2+" : facture",[["607","",ht],["44566","",tv],["401","",-ttc]]]),G1(["Imputation de l'acompte",[["401","",ac],["4091","",-ac]]])],
+nt:["Marchandises : la TVA est exigible à la livraison, donc pas de TVA sur l'acompte.",`Reste à ${v?"encaisser":"payer"} : ${fmt(ttc)} − ${fmt(ac)} = ${fmt(r2(ttc-ac))}.`]}},
+"ctl-immo":()=>{const b=pick(IMB),p=ri(80,300)*100,re=pick([0,5,10]),tr=ri(3,12)*50,ins=b[1]=="2182"?0:ri(4,20)*50,mt=ri(3,9)*100,np=r2(p*(1-re/100)),base=r2(np+tr+ins),tvi=r2(base*.2),tvm=r2(mt*.2),ttc=r2(base+mt+tvi+tvm),f=pick(FR);
+return{doc:paper({kind:"FACTURE",num:"F26-"+ri(1000,9999),date:"Le "+dd(ri(2,27),ri(1,11)),from:f,to:[ME.n,ME.a,ME.tv],noq:1,lines:[[b[0],p],...(re?[[`Remise ${re} %`,-r2(p-np)]]:[]),["Transport et livraison",tr],...(ins?[["Installation et mise en service",ins]]:[]),["Contrat de maintenance 1 an",mt]],rows:[["Total HT",r2(np+tr+ins+mt)],["TVA 20 %",r2(tvi+tvm)],["Net à payer TTC",ttc,"b"]],foot:"Règlement à 45 jours."}),
+q:`Tu es comptable de ${ME.n}. Enregistre l'acquisition au journal (attention à ce qui fait partie du coût).`,
+sol:[G1(["Acquisition",[[b[1],"",base],["6156","",mt],["44562","",tvi],["44566","",tvm],["404","",-ttc]]])],
+nt:[`Coût d'acquisition = ${fmt(np)}${re?" (net de remise)":""} + ${fmt(tr)} transport${ins?` + ${fmt(ins)} installation`:""} = ${fmt(base)}.`,"Le contrat de maintenance est une charge (6156) : il ne sert pas à mettre le bien en état de fonctionner.","TVA : 44562 sur l'immobilisation, 44566 sur la maintenance. Fournisseur d'immobilisations : 404."]}},
+"ctl-amort":()=>{const b=pick(IMB),vo=ri(50,400)*100,y=pick([2025,2026]),m=ri(1,11),d=pick([1,10,15]),n=pick([3,4,5,6,8,10]),mo=pick(["l","l","d"]),R=plan(vo,`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,n,mo),r=R.find(x=>x.y==2026);
+return{doc:`<div class="paper"><div class="ph"><div><b>${ME.n}</b><small>Fichier des immobilisations</small></div><div class="pt2"><b>FICHE IMMOBILISATION</b><small>Exercice clos le 31/12/2026</small></div></div><table class="pl"><tbody><tr><td>Désignation</td><td>${b[0]}</td></tr><tr><td>Compte</td><td>${b[1]} ${b[3]}</td></tr><tr><td>Date de mise en service</td><td>${dd(d,m,y)}</td></tr><tr><td>Valeur d'origine HT</td><td>${eu(vo)}</td></tr><tr><td>Durée d'utilisation</td><td>${n} ans</td></tr><tr><td>Mode d'amortissement</td><td>${mo=="d"?"Dégressif (bien neuf)":"Linéaire"}</td></tr></tbody></table><p class="pf">Les exercices coïncident avec l'année civile.</p></div>`,
+q:`Enregistre la dotation aux amortissements de l'exercice 2026.`,
+sol:[G1(["31/12/2026 : dotation",[["68112","",r.dot],[b[2],"",-r.dot]]])],
+nt:[mo=="d"?`Taux dégressif = ${(100/n).toFixed(2).replace(".",",")} % × ${n<=4?"1,25":n<=6?"1,75":"2,25"}, prorata en mois à partir du 1er du mois d'acquisition.`:`Annuité = ${fmt(vo)} / ${n} = ${fmt(r2(vo/n))}, prorata en jours la 1re année.`,"Plan :"+ptab(R)]}},
+"ctl-intra":()=>{const t=pick(["a","a","v","s"]),u=pick(UE),ht=ri(20,150)*100,tv=r2(ht*.2),art=t=="s"?"Audit de votre système de production (2 jours)":pick(["Pompe hydraulique HX-40","Lot de 200 roulements à billes","Compresseur industriel 50 L"]);
+const sol=t=="a"?[["607","",ht],["445662","",tv],["4452","",-tv],["401","",-ht]]:t=="s"?[["6226","",ht],["44566","",tv],["4452","",-tv],["401","",-ht]]:[["411","",ht],["707","",-ht]];
+return{doc:paper({kind:"FACTURE / INVOICE",num:"INV-"+ri(10000,99999),date:"Le "+dd(ri(2,27),ri(1,11)),from:t=="v"?[ME.n,ME.a,ME.tv]:u,to:t=="v"?u:[ME.n,ME.a,ME.tv],lines:[[art,1,ht]],rows:[["Total HT",ht],["TVA",t=="v"?"Exonérée":"0,00 €"],["Total à payer",ht,"b"]],foot:t=="v"?"Exonération de TVA, article 262 ter I du CGI (livraison intracommunautaire).":"Autoliquidation / Reverse charge : TVA due par le preneur (art. 283-2 du CGI)."}),
+q:`Tu es comptable de ${ME.n}. Enregistre cette facture ${t=="v"?"de vente":"d'achat"} (taux français 20 %).`,
+sol:[G1(["Facture",sol])],nt:[t=="v"?"Livraison intracommunautaire de biens à un professionnel : exonérée, pas de 44571.":`Autoliquidation : TVA calculée par toi (${fmt(tv)}), à la fois due (4452) et déductible (${t=="a"?"445662":"44566"}). Le fournisseur est payé HT.`]}},
+"ctl-rectif":()=>{const f=pick(FR),h=ri(11,89)*50,tv=r2(h*.2),ttc=r2(h+tv),e=pick(["cpt","mt"]),sw=Number(String(h).replace(/^(\d)(\d)/,"$2$1")),hw=e=="mt"&&sw!=h?sw:h,ty=hw==h?"cpt":"mt",wr=ty=="cpt"?[["606","",h],["44566","",tv],["401","",-ttc]]:[["607","",hw],["44566","",r2(hw*.2)],["401","",-r2(hw*1.2)]],good=[["607","",h],["44566","",tv],["401","",-ttc]],m=new Map();
+good.forEach(x=>m.set(x[0],(m.get(x[0])||0)+x[2]));wr.forEach(x=>m.set(x[0],(m.get(x[0])||0)-x[2]));const corr=[...m].map(x=>[x[0],"",r2(x[1])]).sort((a,b)=>b[2]-a[2]);const date=dd(ri(2,20),ri(1,11));
+return{doc:paper({kind:"FACTURE",num:"F26-"+ri(1000,9999),date:"Le "+date,from:f,to:[ME.n,ME.a,ME.tv],lines:[[pick(["Lot de marchandises réf. A-220","Marchandises : 40 cartons réf. K12"]),1,h]],rows:[["Total HT",h],["TVA 20 %",tv],["Net à payer",ttc,"b"]]})+`<div class="paper"><div class="ph"><div><b>Extrait du journal des achats</b><small>Écriture passée par le stagiaire</small></div></div>${journal([G1([date+" : facture "+f[0],wr])])}</div>`,
+q:"Une erreur a été commise. Passe l'écriture qui la corrige (écriture rectificative, ou contre-passation + bonne écriture : le résultat doit être le même).",
+sol:[G1(["Correction",corr])],nt:[ty=="cpt"?"Marchandises revendues : compte 607 et non 606. Seul le compte de charge change.":`Montant inversé : ${fmt(hw)} saisi au lieu de ${fmt(h)}. On corrige la différence sur les trois comptes.`]}},
+"ctl-subv":()=>{const s=ri(2,9)*1000,vo=ri(15,60)*1000,m=ri(2,9),d=1,n=pick([4,5,8,10]),R=plan(vo,`2026-${String(m).padStart(2,"0")}-01`,n,"l"),rp=r2(s*R[0].dot/vo),dn=dd(ri(2,25),m-1>0?m-1:1);
+return{doc:`<div class="paper"><div class="ph"><div><b>Région Nouvelle-Aquitaine</b><small>Direction de l'économie<br>14 rue François de Sourdis, 33000 Bordeaux</small></div><div class="pt2"><b>NOTIFICATION</b><small>Le ${dn}</small></div></div><div class="pto"><small>Destinataire</small><b>${ME.n}</b><small>${ME.a}</small></div><p>Madame, Monsieur,</p><p>Nous avons le plaisir de vous informer que la commission permanente vous accorde une <b>subvention d'équipement de ${eu(s)}</b> pour l'acquisition d'une machine de production d'une valeur de ${eu(vo)} HT. Le versement interviendra sur présentation de la facture acquittée.</p><p class="pf">Informations internes : machine mise en service le ${dd(1,m)}, amortie en linéaire sur ${n} ans.</p></div>`,
+q:"Enregistre 1) la notification de la subvention, 2) la reprise au résultat au 31/12/2026.",
+sol:[G1([dn+" : notification",[["4411","",s],["131","",-s]]]),G1(["31/12/2026 : reprise",[["139","",rp],["777","",-rp]]])],
+nt:[`Dotation 2026 de la machine : ${fmt(vo)} / ${n} × ${361-d30({m,d})}/360 = ${fmt(R[0].dot)}.`,`Reprise = ${fmt(s)} × ${fmt(R[0].dot)} / ${fmt(vo)} = ${fmt(rp)}.`]}},
+"ctl-cap":()=>{const f=pick(FR),t=pick(["m","f"]),q=ri(10,60),pu=ri(4,40)*5,ht=q*pu,tv=r2(ht*.2),dl=dd(ri(18,30),12),art=t=="m"?pick(["Cartons de marchandises réf. P-90","Sacs de granulés 15 kg"]):"Ramettes de papier et fournitures de bureau";
+return{doc:paper({kind:"BON DE LIVRAISON",num:"BL-"+ri(1000,9999),date:"Livré le "+dl,from:f,to:[ME.n,ME.a],toLbl:"Livré à",lines:[[art,q,pu]],rows:[["Total HT (indicatif)",ht]],foot:"Marchandise reçue conforme. La facture vous sera adressée début janvier 2027."}),
+q:"Au 31/12/2026, la facture n'est pas encore arrivée. Passe l'écriture d'inventaire.",
+sol:[G1(["31/12/2026 : facture non parvenue",[[t=="m"?"607":"6064","",ht],["44586","",tv],["4081","",-r2(ht+tv)]]])],
+nt:["Livraison en 2026 : la charge appartient à 2026 (indépendance des exercices).","TVA en 44586 : elle ne sera déductible qu'à réception de la facture. Extourne le 01/01/2027."]}},
+"ctl-ic":()=>{const E=ri(4,20)*5000,n=pick([5,8,10]),tx=pick([3,3.5,4,4.5,5]),m=ri(3,11),A=E/n,y0=pick([2024,2025]),rows=[];let c=E;for(let k=1;k<=n&&rows.length<4;k++){const yy=y0+k,i=r2(c*tx/100);if(yy>=2025)rows.push([dd(1,m,yy),c,i,A,r2(A+i),r2(c-A)]);c=r2(c-A)}
+const after=rows.find(r=>r[0].endsWith("2026"))[5],mo=13-m,ic=r2(after*tx/100*mo/12),bank=pick(["Crédit Mutuel","Caisse d'Épargne","BNP Paribas"]);
+return{doc:`<div class="paper"><div class="ph"><div><b>${bank}</b><small>Tableau d'amortissement de l'emprunt n° ${ri(100000,999999)}</small></div><div class="pt2"><b>EMPRUNT</b><small>${eu(E)} au taux de ${String(tx).replace(".",",")} %<br>Souscrit le ${dd(1,m,y0)}, remboursable sur ${n} ans</small></div></div><table class="pl"><thead><tr><th>Échéance</th><th class="n">Capital début</th><th class="n">Intérêts</th><th class="n">Amortissement</th><th class="n">Annuité</th><th class="n">Capital fin</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="pf">Emprunté par ${ME.n}. Exercice clos le 31/12/2026.</p></div>`,
+q:"Passe l'écriture des intérêts courus au 31/12/2026.",
+sol:[G1(["31/12/2026 : intérêts courus",[["661","",ic],["1688","",-ic]]])],
+nt:[`Capital restant dû après l'échéance du ${dd(1,m)} : ${fmt(after)}.`,`Du 01/${String(m).padStart(2,"0")} au 31/12 : ${mo} mois. ${fmt(after)} × ${String(tx).replace(".",",")} % × ${mo}/12 = ${fmt(ic)}.`]}},
+"ctl-cession":()=>{const b=pick(IMB),vo=ri(10,60)*1000,y=pick([2022,2023,2024]),m=ri(1,10),n=pick([5,8,10]),dt=`${y}-${String(m).padStart(2,"0")}-01`,R=plan(vo,dt,n,"l"),cm=ri(2,11),cd=pick([1,15,30]),c={y:2026,m:cm,d:Math.min(cd,30)},cum0=R.filter(r=>r.y<2026).slice(-1)[0].cum,days=d30(c),comp=r2(Math.min(vo/n*days/360,vo-cum0)),cum=r2(cum0+comp),vnc=r2(vo-cum),px=Math.max(500,Math.round(vnc*(0.6+Math.random()*0.8)/100)*100),tv=r2(px*.2),f=pick(FR);
+return{doc:`<div class="paper"><div class="ph"><div><b>${ME.n}</b><small>Fichier des immobilisations</small></div><div class="pt2"><b>FICHE IMMOBILISATION</b></div></div><table class="pl"><tbody><tr><td>Désignation</td><td>${b[0]} (compte ${b[1]})</td></tr><tr><td>Mise en service</td><td>${dd(1,m,y)}</td></tr><tr><td>Valeur d'origine HT</td><td>${eu(vo)}</td></tr><tr><td>Amortissement</td><td>Linéaire sur ${n} ans</td></tr><tr><td>Amortissements cumulés au 31/12/2025</td><td>${eu(cum0)}</td></tr></tbody></table></div>`+paper({kind:"FACTURE DE CESSION",num:"FC-26-"+ri(10,99),date:"Le "+dd(cd,cm),from:[ME.n,ME.a,ME.tv],to:f,lines:[[b[0]+" d'occasion, vendu en l'état",1,px]],rows:[["Total HT",px],["TVA 20 %",tv],["Net à payer",r2(px+tv),"b"]]}),
+q:"Enregistre 1) la dotation complémentaire, 2) la sortie du bien, 3) la facture de cession.",
+sol:[G1(["Dotation complémentaire",[["68112","",comp],[b[2],"",-comp]]]),G1(["Sortie du bien",[[b[2],"",cum],["675","",vnc],[b[1],"",-vo]]]),G1(["Facture de cession",[["462","",r2(px+tv)],["775","",-px],["44571","",-tv]]])],
+nt:[`Dotation complémentaire : ${fmt(r2(vo/n))} × ${days}/360 = ${fmt(comp)}.`,`Cumul = ${fmt(cum0)} + ${fmt(comp)} = ${fmt(cum)} ; VNC = ${fmt(vnc)}.`,`Résultat de cession = ${fmt(px)} − ${fmt(vnc)} = ${fmt(r2(px-vnc))} (${px>=vnc?"plus-value":"moins-value"}).`]}}};
+
+// ----- Page d'exercice -----
+let EX=null;
+const exNew=()=>{const id=EX.list[EX.i];EX.cur=GEN[id]();EX.ok=null;EX.shown=EX.mode=="v"};
+function exStart(list,mode){EX={list,i:0,score:0,good:0,mode:mode||ld("bcg-exm","s")};exNew();exDraw()}
+function exRoute(h){if(h=="sujet"){if(!EX||!EX.all)exStart(shuf(K.map(k=>k.id)));EX.all=1;exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
+const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
+const exRow=()=>`<tr><td><input class="ia" list="accl" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
+function exDraw(){const x=EX.cur,id=EX.list[EX.i],k=K.find(t=>t.id==id),n=EX.list.length;
+M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all?"Sujet blanc":"Exercice"}</div>
+<div class="gh"><div><h1>${EX.all?`Sujet blanc · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs"><span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
+<div class="chips" style="margin:10px 0 18px"><button class="chip ${EX.mode=="s"?"on":""}" data-exm="s">Je fais les écritures</button><button class="chip ${EX.mode=="v"?"on":""}" data-exm="v">Je regarde la correction</button></div>
+<div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p></div>
+${EX.mode=="s"?x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div>`:""}
+<div id="exs">${EX.shown?exSol():""}</div>
+<div class="row" style="margin-top:16px"><button class="btn ${EX.shown?"":"g"}" id="exn">${EX.all&&EX.i<n-1?"Document suivant":EX.all?"Voir le résultat":"Nouveau document"}</button>${EX.all?"":`<a class="btn g" href="#${id}">Revoir la fiche</a>`}</div></div></div>
+<datalist id="accl">${[...new Map([...(typeof FL!="undefined"?FL.map(f=>[String(f[0]),strip(f[1])]):[]),...Object.entries(ACCN)])].map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join("")}</datalist>`}
+const exSol=()=>`<div class="gres g" style="background:var(--bg);border:1px solid var(--line)"><h3>Correction</h3>${journal(EX.cur.sol)}<ul class="lg">${EX.cur.nt.filter(Boolean).map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
+const acOk=(a,b)=>a&&b&&a.length>=3&&b.length>=3&&(a.startsWith(b)||b.startsWith(a))&&!(/^445/.test(a)&&a.length>=5&&b.length>=5&&a.slice(0,5)!=b.slice(0,5));
+function exCheck(){let all=true;EX.cur.sol.forEach((e,k)=>{const g=M.querySelector(`[data-g="${k}"]`),rows=[...g.querySelectorAll("tbody tr")],st=new Map();
+rows.forEach(tr=>{const a=tr.querySelector(".ia").value.trim(),v=(num(tr.querySelector(".id").value)||0)-(num(tr.querySelector(".ic").value)||0);tr.className="";if(a)st.set(a,r2((st.get(a)||0)+v))});
+const need=e.l.map(x=>[x[0],x[2]]),used=new Set();let ok=true,miss=0;const bad=[];
+need.forEach(([a,v])=>{const s=[...st.keys()].find(sa=>!used.has(sa)&&acOk(sa,a));if(!s){ok=false;miss++;return}used.add(s);if(Math.abs(st.get(s)-v)>0.011){ok=false;bad.push(`${s} : montant ou sens incorrect`)}});
+[...st.keys()].filter(s=>!used.has(s)&&Math.abs(st.get(s))>0.004).forEach(s=>{ok=false;bad.push(`le compte ${s} ne convient pas`)});if(miss)bad.push(`il manque ${miss} compte${miss>1?"s":""}`);
+rows.forEach(tr=>{const a=tr.querySelector(".ia").value.trim();if(a)tr.className=used.has(a)&&!bad.some(b=>b.startsWith(a+" "))?"ok":"ko"});
+const tD=rows.reduce((s,tr)=>s+(num(tr.querySelector(".id").value)||0),0),tC=rows.reduce((s,tr)=>s+(num(tr.querySelector(".ic").value)||0),0);
+g.querySelector(".er").innerHTML=ok?`<p class="okm">Écriture juste.</p>`:`<p class="kom">${Math.abs(tD-tC)>0.01?`Non équilibrée (débit ${fmt(tD)}, crédit ${fmt(tC)}). `:""}${bad.join(" ; ")}.</p>`;if(!ok)all=false});
+if(EX.ok==null){EX.ok=all;if(all){EX.score+=100*EX.cur.sol.length;EX.good++}}
+if(all){EX.shown=true;$("#exs").innerHTML=exSol();$("#exn").classList.remove("g")}}
+function exNext(){if(EX.all){if(EX.i<EX.list.length-1){EX.i++;exNew();exDraw();scrollTo(0,0)}else{M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › Sujet blanc</div><h1>${EX.good}/${EX.list.length} documents réussis du premier coup</h1><p class="lead">Score : <b>${EX.score}</b>. ${EX.good>=8?"Tu es prêt pour demain.":EX.good>=5?"Encore un petit effort sur les thèmes ratés.":"Reprends les fiches des thèmes ratés, puis recommence."}</p><div class="row"><button class="btn" id="exre">Nouveau sujet blanc</button><a class="btn g" href="#controle">Retour aux thèmes</a></div>`;$("#exre").onclick=()=>{EX=null;exRoute("sujet")}}}else{exNew();exDraw();scrollTo(0,0)}}
+document.addEventListener("click",e=>{if(!EX||!/^#(ex-|sujet)/.test(location.hash))return;const t=e.target;
+const m=t.closest("[data-exm]");if(m){EX.mode=m.dataset.exm;sv("bcg-exm",EX.mode);EX.shown=EX.mode=="v"||EX.shown&&EX.ok!=null;exDraw();return}
+const ad=t.closest("[data-add]");if(ad){M.querySelector(`[data-g="${ad.dataset.add}"] tbody`).insertAdjacentHTML("beforeend",exRow());return}
+if(t.id=="exc")exCheck();else if(t.id=="exv"){if(EX.ok==null)EX.ok=false;EX.shown=true;$("#exs").innerHTML=exSol();$("#exn").classList.remove("g")}else if(t.id=="exn")exNext()});
+document.addEventListener("input",e=>{const a=e.target.closest(".ia");if(a){a.closest("tr").querySelector(".lb").textContent=an(a.value.trim())||(nat(a.value.trim())||[""])[0]}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.closest(".ji")){e.preventDefault();exCheck()}});
+function __gen(){return GEN}
 
 const PC={P1:"#2f55d4",P2:"#d9480f",P3:"#c2255c",P4:"#0b7285",P5:"#a86b00",P6:"#6741d9",P7:"#495468",CTL:"#b45309"};
 const $=s=>document.querySelector(s);
@@ -894,7 +1021,7 @@ M.innerHTML=`<div class="crumb"><a href="#accueil">Accueil</a> › Jeu</div><h1>
 <span class="lbl">Niveau</span><div class="chips"><button class="chip ${gLvl=="n"?"on":""}" data-lv="n">Normal : comptes et sens</button><button class="chip ${gLvl=="x"?"on":""}" data-lv="x">Expert : + les montants</button></div>
 <p class="note" style="margin:8px 0 0">${gLvl=="x"?"En expert, tu saisis aussi le montant de chaque ligne (calcule la TVA, les dotations…). L'écriture doit être équilibrée.":"En normal, tu places seulement les comptes au débit ou au crédit."}</p>
 <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn" id="ggo">Commencer</button><span class="note" style="margin:0">Meilleur score : <b>${best}</b></span></div></div>
-<p class="note" style="margin-top:18px">Astuce : clique sur un compte pour l'envoyer au débit, reclique pour le crédit, encore une fois pour le remettre dans la liste. Tu peux aussi le glisser.</p>`;
+<p class="note" style="margin-top:18px"><a href="#sujet">Nouveau : le sujet blanc avec de vraies factures Ã  enregistrer</a></p><p class="note" style="margin-top:18px">Astuce : clique sur un compte pour l'envoyer au débit, reclique pour le crédit, encore une fois pour le remettre dans la liste. Tu peux aussi le glisser.</p>`;
 $("#gsel").onchange=e=>{gSel=e.target.value;sv("bcg-gsel",gSel)}}
 function gNew(){const q=shuf(gPool().slice()).slice(0,10);if(!q.length)return;G={q,i:0,score:0,lives:3,streak:0,perfect:0,miss:[],st:"play",x:gLvl=="x"};gRound();jeu();scrollTo(0,0)}
 function gRound(){const{e}=G.q[G.i],m=new Map();
@@ -955,7 +1082,7 @@ if(OV)closeOv();const mm=$("#main");mm.classList.remove("anim");void mm.offsetWi
 if(ctlRoute(h)){}else if(h=="flash")flash();else if(h=="cours")cours();else if(h=="fichiers")fichiers();else if(h=="jeu")jeu();else if(h=="docs")docs();else if(h.startsWith("doc-"))viewDoc();else if(c)chap(c);else{home();ctlBanner()}
 if(c){crsLoad().then(()=>{const el=$("#ccrs"),L=CRS.filter(e=>e.tag==c.p);if(el&&location.hash=="#"+c.id)el.innerHTML=L.length?`<div class="cg">${L.map(fcard).join("")}</div>`:`<p class="note">Aucun fichier de cours pour ${c.p}. <a href="#fichiers">Voir tous mes cours</a></p>`}).catch(()=>{const el=$("#ccrs");if(el)el.innerHTML=`<p class="note">Les fichiers de cours s'affichent sur claude.ai.</p>`});
 const bs=[...document.querySelectorAll(".jump button")];if(spy)spy.disconnect();spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)bs.forEach(b=>b.classList.toggle("on",b.dataset.go==x.target.id))}),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll(".art section[id]").forEach(s=>spy.observe(s))}
-const k=c?"cours":h.startsWith("ctl")||h=="quiz"?"controle":h.startsWith("doc")?"docs":h||"accueil";document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+k));
+const k=c?"cours":h.startsWith("ctl")||h.startsWith("ex-")||h=="sujet"||h=="quiz"?"controle":h.startsWith("doc")?"docs":h||"accueil";document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+k));
 $("#nav").classList.remove("op");fx()}
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"}):null;
