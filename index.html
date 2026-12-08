@@ -268,6 +268,10 @@ code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);paddi
 .cr .fx{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--pri)}.fx.bad{opacity:.75}
 .paper table.kv{width:100%;border-collapse:collapse;margin:10px 0}.paper .kv td{padding:7px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}.paper .kv td.n{text-align:right;font-variant-numeric:tabular-nums}.paper .kv small{color:#64748b}
 .paper>p{margin:10px 0;line-height:1.55}
+.fbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fbar b{font-size:.8rem;color:var(--pri);min-width:24px;font-style:italic}
+.fbar input{flex:1;border:0!important;background:transparent!important;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;padding:6px 4px!important;min-height:0!important;box-shadow:none!important}
+.ji input.hasf{background-image:linear-gradient(225deg,var(--pri) 7px,transparent 7px)!important}
 </style>
 </head>
 <body>
@@ -895,13 +899,13 @@ const GENH={};
 const exNew=()=>{const id=EX.list[EX.i];EX.cur=(EX.hard&&GENH[id]||GEN[id])();EX.ok=null;EX.shown=EX.mode=="v";EX.sq=null};
 function exStart(list,mode){EX={list,i:0,score:0,good:0,mode:mode||ld("bcg-exm","s"),hard:ld("bcg-exh",false)};exNew();exDraw()}
 function exRoute(h){if(h=="sujet"||h=="faibles"){if(!EX||EX.all!=h){exStart(h=="sujet"?shuf(K.map(k=>k.id)):weak());EX.all=h;EX.t0=Date.now();EX.res=[]}exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
-const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody><tfoot><tr class="tt"><td colspan="2">Totaux</td><td class="n" data-td>0,00</td><td class="n" data-tc>0,00</td></tr><tr><td colspan="4" class="sold" data-so>Saisis tes montants : le solde se calcule tout seul.</td></tr></tfoot></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
+const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="fbar"><b>fx</b><input data-fb spellcheck="false" placeholder="Clique sur une case pour voir ou modifier sa formule"></div><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody><tfoot><tr class="tt"><td colspan="2">Totaux</td><td class="n" data-td>0,00</td><td class="n" data-tc>0,00</td></tr><tr><td colspan="4" class="sold" data-so>Saisis tes montants : le solde se calcule tout seul.</td></tr></tfoot></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
 const exRow=()=>`<tr><td><input class="ia" list="accl" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
 function exDraw(){const x=EX.cur,id=EX.list[EX.i],k=K.find(t=>t.id==id),n=EX.list.length;
 M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all=="faibles"?"Points faibles":EX.all?"Sujet blanc":"Exercice"}</div>
 <div class="gh"><div><h1>${EX.all?`${EX.all=="faibles"?"Points faibles":"Sujet blanc"} · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs">${EX.all?`<span>Temps<b id="chr">${chr()}</b></span>`:""}<span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
 <div class="chips" style="margin:10px 0 18px"><button class="chip ${EX.mode=="s"?"on":""}" data-exm="s">Je fais les écritures</button><button class="chip ${EX.mode=="v"?"on":""}" data-exm="v">Je regarde la correction</button>${GENH[id]||EX.all?`<button class="chip ${EX.hard?"on":""}" data-exh>Niveau difficile</button>`:""}</div>
-<div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p><p class="note" style="margin:6px 0 0">Astuce : commence par <b>=</b> pour calculer dans une case, par exemple <b>=875*0,98</b> ou <b>=857,5*20%</b>.</p></div>
+<div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p><p class="note" style="margin:6px 0 0">Astuce : tape <b>=</b> pour calculer, comme dans Excel : <b>=875*0,98</b>, <b>=D1*20%</b>, <b>=SOMME(D1:D3)</b>, ou <b>=SOMME</b> pour reprendre le total de l'autre colonne (pratique pour le 401 ou le 411). Pendant une formule, clique sur une autre case pour l'ajouter.</p></div>
 ${EX.mode=="s"?(x.calc?`<div class="eg"><h3>Calculs à justifier</h3>${x.calc.map((c,i)=>`<label class="cr"><span>${c.l}</span><input data-ci="${i}" inputmode="decimal"></label>`).join("")}</div>`:"")+(x.sql?`<div class="eg"><h3>Ta requête</h3><textarea id="sq" rows="7" spellcheck="false" placeholder="SELECT …"></textarea><div class="row" style="margin-top:8px"><button class="btn g s" id="sqr">Exécuter</button><span class="note" id="sqs" style="margin:0"></span></div><div id="sqo"></div></div>`:"")+x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div><div class="er" id="erc"></div>`:""}
 <div id="exs">${EX.shown?exSol():""}</div>
 <div class="row" style="margin-top:16px"><button class="btn ${EX.shown?"":"g"}" id="exn">${EX.all&&EX.i<n-1?"Document suivant":EX.all?"Voir le résultat":"Nouveau document"}</button>${EX.all?"":`<a class="btn g" href="#${id}">Revoir la fiche</a>`}</div></div></div>
@@ -938,17 +942,39 @@ const rate=id=>{const a=ld("bcg-exs",{})[id];return a?a[1]/a[0]:-1};
 function weak(){const l=K.map(k=>k.id).filter(id=>GEN[id]).sort((a,b)=>rate(a)-rate(b)||Math.random()-.5);return[...new Set(l.filter(id=>rate(id)<.75).concat(l))].slice(0,6)}
 const badge=id=>{const a=ld("bcg-exs",{})[id];return a?`<em class="sb ${a[1]/a[0]>=.75?"hi":a[1]/a[0]>=.4?"md":"lo"}">${a[1]}/${a[0]} réussis</em>`:""};
 
-const fxv=s=>{s=String(s).trim();if(!s.startsWith("="))return null;const e=s.slice(1).replace(/[\s  €]/g,"").replace(/,/g,".").replace(/x/gi,"*").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");if(!e||!/^[\d+\-*/().]+$/.test(e))return NaN;try{const v=Function("return("+e+")")();return isFinite(v)?Math.round(v*100)/100:NaN}catch(_){return NaN}};
+let FXC=null;const AMT=".ji .id,.ji .ic,[data-ci]",isA=i=>i&&i.matches&&i.matches(AMT);
 const fxs=v=>String(v).replace(".",",");
-function fxTip(i){let t=i.parentNode.querySelector(".fx");const v=fxv(i.value);if(v===null){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="fx";i.parentNode.style.position="relative";i.parentNode.appendChild(t)}t.textContent=isNaN(v)?"calcul incomplet":"= "+fmt(v);t.classList.toggle("bad",isNaN(v))}
-function fxApply(i){const v=fxv(i.value);if(v!==null&&!isNaN(v)){i.value=fxs(v);i.title="Calcul appliqué"}const t=i.parentNode.querySelector(".fx");t&&t.remove()}
-function eqTot(g){if(!g)return;const rows=[...g.querySelectorAll("tbody tr")],val=x=>{const f=fxv(x.value);return f===null?num(x.value)||0:isNaN(f)?0:f};
-const d=rows.reduce((s,tr)=>s+val(tr.querySelector(".id")),0),c=rows.reduce((s,tr)=>s+val(tr.querySelector(".ic")),0),e=Math.round((d-c)*100)/100;
+const cellAt=(g,c,n)=>{const tr=g&&g.querySelectorAll("tbody tr")[n-1];return tr&&tr.querySelector(c=="D"?".id":".ic")};
+const ref=i=>{const g=i.closest(".eg");if(!g)return"";const n=[...g.querySelectorAll("tbody tr")].indexOf(i.closest("tr"))+1;return(i.classList.contains("id")?"D":"C")+n};
+const lab=g=>g.querySelectorAll("tbody tr").forEach((tr,k)=>{tr.querySelector(".id").placeholder="D"+(k+1);tr.querySelector(".ic").placeholder="C"+(k+1)});
+function cval(i,d){if(!i)return NaN;const f=i.dataset.fo;if(f){const v=fev(f,i,d+1);return v===null?0:v}return num(i.value)||0}
+function fev(f,self,d=0){f=String(f||"").trim();if(!f.startsWith("="))return null;if(d>12)return NaN;const g=self&&self.closest(".eg"),col=self&&self.classList.contains("ic")?"C":"D";
+let e=f.slice(1).replace(/[\s  €]/g,"").toUpperCase();
+const one=t=>{let m=t.match(/^([DC])(\d+):([DC])(\d+)$/);if(m){let s=0;const a=Math.min(+m[2],+m[4]),b=Math.max(+m[2],+m[4]);for(let n=a;n<=b;n++){const c=cellAt(g,m[1],n);if(c&&c!==self)s+=cval(c,d)}return s}
+m=t.match(/^([DC])(\d+)$/);if(m){const c=cellAt(g,m[1],+m[2]);return c===self?NaN:cval(c,d)}const v=num(t);return v===null?NaN:v};
+const sum=a=>{if(!a){let s=0;g&&g.querySelectorAll("tbody "+(col=="D"?".ic":".id")).forEach(c=>{if(c!==self)s+=cval(c,d)});return s}return a.split(/;|,(?=[DC])/).reduce((s,t)=>s+one(t),0)};
+e=e.replace(/SOMME\(([^()]*)\)?/g,(_,a)=>"("+sum(a)+")").replace(/SOMME/g,()=>"("+sum("")+")");
+e=e.replace(/([DC])(\d+)/g,(_,c,n)=>{const x=cellAt(g,c,+n);return x===self?"NaN":"("+cval(x,d)+")"});
+e=e.replace(/,/g,".").replace(/X/g,"*").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+if(!e||!/^[\d+\-*/().eNa]+$/.test(e))return NaN;try{const v=Function("return("+e+")")();return isFinite(v)?Math.round(v*100)/100:NaN}catch(_){return NaN}}
+const fxv=s=>fev(s,null);
+function fxTip(i){let t=i.parentNode.querySelector(".fx");const v=fev(i.value,i);if(v===null||FXC!==i&&document.activeElement!==i){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="fx";i.parentNode.style.position="relative";i.parentNode.appendChild(t)}t.textContent=isNaN(v)?"calcul incomplet":"= "+fmt(v);t.classList.toggle("bad",isNaN(v))}
+function show(i,force){const f=i.dataset.fo;if(!f||!force&&(FXC===i||document.activeElement===i))return;const v=fev(f,i);i.value=isNaN(v)?"#ERREUR":fxs(v);i.classList.add("hasf");i.title="Formule : "+f+" (clique pour la modifier)"}
+function setF(i,s){if(String(s).trim().startsWith("=")){i.dataset.fo=s.trim();i.classList.add("hasf")}else{delete i.dataset.fo;i.classList.remove("hasf");i.title=""}}
+function recalc(g){if(g){g.querySelectorAll(".id,.ic").forEach(c=>show(c));eqTot(g)}else M.querySelectorAll("[data-ci]").forEach(c=>show(c))}
+function eqTot(g){if(!g)return;lab(g);const rows=[...g.querySelectorAll("tbody tr")];
+const d=rows.reduce((s,tr)=>s+cval(tr.querySelector(".id"),0),0),c=rows.reduce((s,tr)=>s+cval(tr.querySelector(".ic"),0),0),e=Math.round((d-c)*100)/100;
 g.querySelector("[data-td]").textContent=fmt(d);g.querySelector("[data-tc]").textContent=fmt(c);const so=g.querySelector("[data-so]");
 so.className="sold "+(!d&&!c?"":e?"ko":"ok");so.textContent=!d&&!c?"Saisis tes montants : le solde se calcule tout seul.":e?`Écart : ${fmt(Math.abs(e))} € manquant${e>0?" au crédit":" au débit"}`:"Équilibrée : débit = crédit"}
-document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches(".ji .id,.ji .ic,[data-ci]"))return;fxTip(i);eqTot(i.closest(".eg"))});
-document.addEventListener("focusout",e=>{const i=e.target;if(!i.matches||!i.matches(".ji .id,.ji .ic,[data-ci]"))return;fxApply(i);eqTot(i.closest(".eg"))});
-document.addEventListener("keydown",e=>{const i=e.target;if(e.key=="Enter"&&i.matches&&i.matches(".ji .id,.ji .ic,[data-ci]")&&fxv(i.value)!==null){e.preventDefault();e.stopPropagation();fxApply(i);eqTot(i.closest(".eg"))}},true);
+const fbar=(i)=>{const g=i.closest(".eg"),b=g&&g.querySelector("[data-fb]");if(!b)return;g._t=i;b.value=i.dataset.fo||i.value;g.querySelector(".fbar b").textContent=ref(i)||"fx"};
+document.addEventListener("focusin",e=>{const i=e.target;if(!isA(i))return;FXC=i;if(i.dataset.fo)i.value=i.dataset.fo;const g=i.closest(".eg");g&&lab(g);fbar(i);fxTip(i)});
+document.addEventListener("input",e=>{const i=e.target;if(i.matches&&i.matches("[data-fb]")){const g=i.closest(".eg"),t=g._t;if(!t)return;setF(t,i.value);if(!t.dataset.fo)t.value=i.value;recalc(g);return}
+if(!isA(i))return;setF(i,i.value);fxTip(i);const g=i.closest(".eg");if(g){const b=g.querySelector("[data-fb]");if(b&&g._t===i)b.value=i.value;recalc(g)}});
+document.addEventListener("focusout",e=>{const i=e.target;if(!isA(i))return;if(FXC===i)FXC=null;const t=i.parentNode.querySelector(".fx");t&&t.remove();show(i,1);recalc(i.closest(".eg"))});
+document.addEventListener("mousedown",e=>{const i=isA(document.activeElement)?document.activeElement:FXC,c=e.target;if(!isA(i)||!isA(c)||c===i||!i.closest(".eg")||i.closest(".eg")!==c.closest(".eg"))return;const v=i.value;if(!v.trim().startsWith("="))return;
+e.preventDefault();const r=ref(c),p=i.selectionStart??v.length,b=v.slice(0,p),a=v.slice(p),sep=/[=+\-*/(;:]$/.test(b)?"":"+";i.value=b+sep+r+a;const q=(b+sep+r).length;i.setSelectionRange(q,q);i.dispatchEvent(new Event("input",{bubbles:true}))},true);
+document.addEventListener("keydown",e=>{const i=e.target;if(e.key=="Enter"&&isA(i)&&i.dataset.fo){e.preventDefault();e.stopPropagation();i.blur()}},true);
+new MutationObserver(()=>document.querySelectorAll("main .eg").forEach(g=>g.querySelector("tbody")&&lab(g))).observe(document.body,{childList:true,subtree:true});
 
 // ===== Générateurs P3, P4, P7 et niveau difficile =====
 Object.assign(ACCN,{"421":"Personnel – rémunérations dues","431":"Sécurité sociale","437":"Autres organismes sociaux","4421":"Prélèvements à la source (impôt sur le revenu)","6411":"Salaires, appointements","6451":"Cotisations à l'URSSAF","6453":"Cotisations aux caisses de retraite","44551":"TVA à décaisser","44567":"Crédit de TVA à reporter","238":"Avances et acomptes versés sur immobilisations","4181":"Clients – factures à établir","44587":"TVA sur factures à établir","6412":"Congés payés","4282":"Dettes provisionnées pour congés à payer","4382":"Charges sociales sur congés à payer"});
