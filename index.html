@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Révisions BTS CG : fiches, écritures, exercices avec factures, paie, TVA, SQL et sujets blancs."><meta name="theme-color" content="#0b3440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b3440%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2226%22 fill=%22%23fde68a%22 text-anchor=%22middle%22%3ECG%3C/text%3E%3C/svg%3E">
 <title>Révisions BTS CG</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("bcg-theme")||"light"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,7 +254,12 @@ pre.code{background:var(--soft);border:1px solid var(--line);border-radius:10px;
 code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:1px 5px;border-radius:5px}
 .cr{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.cr span{font-size:15px}.cr input{text-align:right;font-variant-numeric:tabular-nums}
 .cr.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}.cr.ko input{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--bg))}
-#sq{font:14.5px/1.5 Consolas,"Cascadia Mono",monospace;resize:vertical}</style>
+#sq{font:14.5px/1.5 Consolas,"Cascadia Mono",monospace;resize:vertical}.clist li.ko a::before{content:"✗";color:var(--bad)}
+.clist .sb{font-style:normal;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;grid-column:2;justify-self:start;margin-top:6px;white-space:nowrap}
+.sb.hi{background:#dcfce7;color:#166534}.sb.md{background:#fef3c7;color:#92400e}.sb.lo{background:#ffedd5;color:#9a3412}
+:root[data-theme=dark] .sb.hi{background:#14532d;color:#bbf7d0}:root[data-theme=dark] .sb.md{background:#78350f;color:#fde68a}:root[data-theme=dark] .sb.lo{background:#7c2d12;color:#fed7aa}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <header class="top"><div class="bar">
@@ -649,9 +654,9 @@ function ctlRoute(h){if(exRoute(h))return true;const k=K.find(x=>x.id==h);if(h==
 const RULE=`<div class="rule"><table><thead><tr><th>Le compte est…</th><th>Il augmente au</th><th>Il diminue au</th></tr></thead><tbody><tr><td>Actif (immobilisation, stock, créance, banque)</td><td class="d">Débit</td><td class="c">Crédit</td></tr><tr><td>Charge (classe 6)</td><td class="d">Débit</td><td class="c">Crédit</td></tr><tr><td>Passif (capitaux, emprunt, dette)</td><td class="c">Crédit</td><td class="d">Débit</td></tr><tr><td>Produit (classe 7)</td><td class="c">Crédit</td><td class="d">Débit</td></tr></tbody></table></div>`;
 function ctlHome(){const d=cdn(),n=d.length;
 M.innerHTML=`<section class="ch"><div><h1>Contrôle de demain</h1><p class="lead">Tous les thèmes au programme (P1-P2, P3 TVA, P4 paie, P7 SQL et algorithmes), avec pour chacun la logique, les écritures types, les pièges et un mini-quiz. Coche un thème quand tu le maîtrises.</p>
-<div class="row"><a class="btn" href="#sujet">Sujet blanc complet</a><a class="btn g" href="#quiz">Quiz éclair</a><button class="btn g" id="cjeu">Jeu des écritures</button><a class="btn g" href="#outils">Outils de calcul</a><a class="btn g" href="#ctl-fiche">Fiche à imprimer</a></div></div>
+<div class="row"><a class="btn" href="#sujet">Sujet blanc complet</a><a class="btn g" href="#faibles">Mes points faibles</a><a class="btn g" href="#quiz">Quiz éclair</a><button class="btn g" id="cjeu">Jeu des écritures</button><a class="btn g" href="#outils">Outils de calcul</a><a class="btn g" href="#ctl-fiche">Fiche à imprimer</a></div></div>
 <div class="cprog"><b>${n}</b>/${K.length}<span>thèmes maîtrisés</span><div class="pb"><i style="width:${n/K.length*100}%"></i></div></div></section>
-${[...new Set(K.map(k=>k.g))].map(g=>`<h2 class="cgh">${g}</h2><ol class="clist">${K.filter(k=>k.g==g).map(k=>`<li class="${d.includes(k.id)?"ok":""}"><a href="#${k.id}"><b>${k.t}</b><span>${k.ecr.length?k.ecr.length+" écritures · ":""}exercices avec documents</span></a></li>`).join("")}</ol>`).join("")}
+${[...new Set(K.map(k=>k.g))].map(g=>`<h2 class="cgh">${g}</h2><ol class="clist">${K.filter(k=>k.g==g).map(k=>`<li class="${d.includes(k.id)?"ok":""}"><a href="#${k.id}"><b>${k.t}</b><span>${k.ecr.length?k.ecr.length+" écritures · ":""}exercices avec documents</span>${badge(k.id)}</a></li>`).join("")}</ol>`).join("")}
 <section class="sec"><h2>La méthode pour toute écriture</h2><ol class="meth"><li>Quels comptes bougent ? Repère les tiers, la TVA, la charge ou le produit, le bien.</li><li>Chaque compte augmente-t-il ou diminue-t-il ?</li><li>Applique la règle du tableau ci-dessous.</li><li>Vérifie que total débit = total crédit.</li></ol>${RULE}</section>`;
 $("#cjeu").onclick=()=>{gSel="P:CTL";sv("bcg-gsel",gSel);G=null;location.hash="jeu"}}
 function ctlTopic(k){const i=K.indexOf(k),pv=K[i-1],nx=K[i+1],ok=cdn().includes(k.id);
@@ -880,12 +885,12 @@ let EX=null;
 const GENH={};
 const exNew=()=>{const id=EX.list[EX.i];EX.cur=(EX.hard&&GENH[id]||GEN[id])();EX.ok=null;EX.shown=EX.mode=="v";EX.sq=null};
 function exStart(list,mode){EX={list,i:0,score:0,good:0,mode:mode||ld("bcg-exm","s"),hard:ld("bcg-exh",false)};exNew();exDraw()}
-function exRoute(h){if(h=="sujet"){if(!EX||!EX.all)exStart(shuf(K.map(k=>k.id)));EX.all=1;exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
+function exRoute(h){if(h=="sujet"||h=="faibles"){if(!EX||EX.all!=h){exStart(h=="sujet"?shuf(K.map(k=>k.id)):weak());EX.all=h;EX.t0=Date.now();EX.res=[]}exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
 const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
 const exRow=()=>`<tr><td><input class="ia" list="accl" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
 function exDraw(){const x=EX.cur,id=EX.list[EX.i],k=K.find(t=>t.id==id),n=EX.list.length;
-M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all?"Sujet blanc":"Exercice"}</div>
-<div class="gh"><div><h1>${EX.all?`Sujet blanc · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs"><span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
+M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all=="faibles"?"Points faibles":EX.all?"Sujet blanc":"Exercice"}</div>
+<div class="gh"><div><h1>${EX.all?`${EX.all=="faibles"?"Points faibles":"Sujet blanc"} · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs">${EX.all?`<span>Temps<b id="chr">${chr()}</b></span>`:""}<span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
 <div class="chips" style="margin:10px 0 18px"><button class="chip ${EX.mode=="s"?"on":""}" data-exm="s">Je fais les écritures</button><button class="chip ${EX.mode=="v"?"on":""}" data-exm="v">Je regarde la correction</button>${GENH[id]||EX.all?`<button class="chip ${EX.hard?"on":""}" data-exh>Niveau difficile</button>`:""}</div>
 <div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p></div>
 ${EX.mode=="s"?(x.calc?`<div class="eg"><h3>Calculs à justifier</h3>${x.calc.map((c,i)=>`<label class="cr"><span>${c.l}</span><input data-ci="${i}" inputmode="decimal"></label>`).join("")}</div>`:"")+(x.sql?`<div class="eg"><h3>Ta requête</h3><textarea id="sq" rows="7" spellcheck="false" placeholder="SELECT …"></textarea><div class="row" style="margin-top:8px"><button class="btn g s" id="sqr">Exécuter</button><span class="note" id="sqs" style="margin:0"></span></div><div id="sqo"></div></div>`:"")+x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div><div class="er" id="erc"></div>`:""}
@@ -905,10 +910,10 @@ need.forEach(([a,v])=>{const s=[...st.keys()].find(sa=>!used.has(sa)&&acOk(sa,a)
 rows.forEach(tr=>{const a=tr.querySelector(".ia").value.trim();if(a)tr.className=used.has(a)&&!bad.some(b=>b.startsWith(a+" "))?"ok":"ko"});
 const tD=rows.reduce((s,tr)=>s+(num(tr.querySelector(".id").value)||0),0),tC=rows.reduce((s,tr)=>s+(num(tr.querySelector(".ic").value)||0),0);
 g.querySelector(".er").innerHTML=ok?`<p class="okm">Écriture juste.</p>`:`<p class="kom">${Math.abs(tD-tC)>0.01?`Non équilibrée (débit ${fmt(tD)}, crédit ${fmt(tC)}). `:""}${bad.join(" ; ")}.</p>`;if(!ok)all=false});
-if(EX.ok==null){EX.ok=all;if(all){EX.score+=100*Math.max(1,EX.cur.sol.length);EX.good++}}
+if(EX.ok==null){EX.ok=all;exStat(EX.list[EX.i],all);if(EX.res)EX.res[EX.i]=all;if(all){EX.score+=100*Math.max(1,EX.cur.sol.length);EX.good++}}
 if(all){EX.shown=true;$("#exs").innerHTML=exSol();$("#exn").classList.remove("g")}}
-function exNext(){if(EX.all){if(EX.i<EX.list.length-1){EX.i++;exNew();exDraw();scrollTo(0,0)}else{M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › Sujet blanc</div><h1>${EX.good}/${EX.list.length} documents réussis du premier coup</h1><p class="lead">Score : <b>${EX.score}</b>. ${EX.good>=8?"Tu es prêt pour demain.":EX.good>=5?"Encore un petit effort sur les thèmes ratés.":"Reprends les fiches des thèmes ratés, puis recommence."}</p><div class="row"><button class="btn" id="exre">Nouveau sujet blanc</button><a class="btn g" href="#controle">Retour aux thèmes</a></div>`;$("#exre").onclick=()=>{EX=null;exRoute("sujet")}}}else{exNew();exDraw();scrollTo(0,0)}}
-document.addEventListener("click",e=>{if(!EX||!/^#(ex-|sujet)/.test(location.hash))return;const t=e.target;
+function exNext(){if(EX.all){if(EX.i<EX.list.length-1){EX.i++;exNew();exDraw();scrollTo(0,0)}else{M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all=="faibles"?"Points faibles":"Sujet blanc"}</div><h1>${EX.good}/${EX.list.length} documents réussis du premier coup</h1><p class="lead">Score : <b>${EX.score}</b> · temps : <b>${chr()}</b>. ${EX.good>=EX.list.length*.8?"Tu es prêt pour le contrôle.":EX.good>=EX.list.length/2?"Encore un petit effort sur les thèmes ratés.":"Reprends les fiches des thèmes ratés, puis recommence."}</p><ol class="clist">${EX.list.map((id,i)=>{const k=K.find(t=>t.id==id);return`<li class="${EX.res[i]?"ok":"ko"}"><a href="#${id}"><b>${k.t}</b><span>${EX.res[i]?"Réussi du premier coup":EX.res[i]===false?"Raté : revois la fiche":"Correction regardée sans vérifier"}</span></a></li>`}).join("")}</ol><div class="row"><button class="btn" id="exre">Recommencer</button><a class="btn g" href="#controle">Retour aux thèmes</a></div>`;$("#exre").onclick=()=>{const h=EX.all;EX=null;exRoute(h)}}}else{exNew();exDraw();scrollTo(0,0)}}
+document.addEventListener("click",e=>{if(!EX||!/^#(ex-|sujet|faibles)/.test(location.hash))return;const t=e.target;
 if(t.closest("[data-exh]")){EX.hard=!EX.hard;sv("bcg-exh",EX.hard);exNew();exDraw();return}if(t.id=="sqr"){sqlRun();return}
 const m=t.closest("[data-exm]");if(m){EX.mode=m.dataset.exm;sv("bcg-exm",EX.mode);EX.shown=EX.mode=="v"||EX.shown&&EX.ok!=null;exDraw();return}
 const ad=t.closest("[data-add]");if(ad){M.querySelector(`[data-g="${ad.dataset.add}"] tbody`).insertAdjacentHTML("beforeend",exRow());return}
@@ -916,6 +921,13 @@ if(t.id=="exc")exCheck();else if(t.id=="exv"){if(EX.ok==null)EX.ok=false;EX.show
 document.addEventListener("input",e=>{const a=e.target.closest(".ia");if(a){a.closest("tr").querySelector(".lb").textContent=an(a.value.trim())||(nat(a.value.trim())||[""])[0]}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.closest(".ji")){e.preventDefault();exCheck()}});
 function __gen(){return GEN}
+
+const chr=()=>{if(!EX||!EX.t0)return"";const t=Math.floor((Date.now()-EX.t0)/1e3);return`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+setInterval(()=>{const c=document.getElementById("chr");if(c)c.textContent=chr()},1000);
+function exStat(id,ok){const s=ld("bcg-exs",{}),a=s[id]||[0,0];a[0]++;if(ok)a[1]++;s[id]=a;sv("bcg-exs",s)}
+const rate=id=>{const a=ld("bcg-exs",{})[id];return a?a[1]/a[0]:-1};
+function weak(){const l=K.map(k=>k.id).filter(id=>GEN[id]).sort((a,b)=>rate(a)-rate(b)||Math.random()-.5);return[...new Set(l.filter(id=>rate(id)<.75).concat(l))].slice(0,6)}
+const badge=id=>{const a=ld("bcg-exs",{})[id];return a?`<em class="sb ${a[1]/a[0]>=.75?"hi":a[1]/a[0]>=.4?"md":"lo"}">${a[1]}/${a[0]} réussis</em>`:""};
 
 // ===== Générateurs P3, P4, P7 et niveau difficile =====
 Object.assign(ACCN,{"421":"Personnel – rémunérations dues","431":"Sécurité sociale","437":"Autres organismes sociaux","4421":"Prélèvements à la source (impôt sur le revenu)","6411":"Salaires, appointements","6451":"Cotisations à l'URSSAF","6453":"Cotisations aux caisses de retraite","44551":"TVA à décaisser","44567":"Crédit de TVA à reporter","238":"Avances et acomptes versés sur immobilisations","4181":"Clients – factures à établir","44587":"TVA sur factures à établir","6412":"Congés payés","4282":"Dettes provisionnées pour congés à payer","4382":"Charges sociales sur congés à payer"});
@@ -1270,7 +1282,7 @@ if(OV)closeOv();const mm=$("#main");mm.classList.remove("anim");void mm.offsetWi
 if(ctlRoute(h)){}else if(h=="flash")flash();else if(h=="cours")cours();else if(h=="fichiers")fichiers();else if(h=="jeu")jeu();else if(h=="docs")docs();else if(h.startsWith("doc-"))viewDoc();else if(c)chap(c);else{home();ctlBanner()}
 if(c){crsLoad().then(()=>{const el=$("#ccrs"),L=CRS.filter(e=>e.tag==c.p);if(el&&location.hash=="#"+c.id)el.innerHTML=L.length?`<div class="cg">${L.map(fcard).join("")}</div>`:`<p class="note">Aucun fichier de cours pour ${c.p}. <a href="#fichiers">Voir tous mes cours</a></p>`}).catch(()=>{const el=$("#ccrs");if(el)el.innerHTML=`<p class="note">Les fichiers de cours s'affichent sur claude.ai.</p>`});
 const bs=[...document.querySelectorAll(".jump button")];if(spy)spy.disconnect();spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)bs.forEach(b=>b.classList.toggle("on",b.dataset.go==x.target.id))}),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll(".art section[id]").forEach(s=>spy.observe(s))}
-const k=c?"cours":h.startsWith("ctl")||h.startsWith("ex-")||h=="sujet"||h=="quiz"?"controle":h.startsWith("doc")?"docs":h||"accueil";document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+k));
+const k=c?"cours":h.startsWith("ctl")||h.startsWith("ex-")||h=="sujet"||h=="faibles"||h=="quiz"?"controle":h.startsWith("doc")?"docs":h||"accueil";document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+k));
 $("#nav").classList.remove("op");fx()}
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"}):null;
