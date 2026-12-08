@@ -259,6 +259,13 @@ code{font:0.92em Consolas,"Cascadia Mono",monospace;background:var(--soft);paddi
 .sb.hi{background:#dcfce7;color:#166534}.sb.md{background:#fef3c7;color:#92400e}.sb.lo{background:#ffedd5;color:#9a3412}
 :root[data-theme=dark] .sb.hi{background:#14532d;color:#bbf7d0}:root[data-theme=dark] .sb.md{background:#78350f;color:#fde68a}:root[data-theme=dark] .sb.lo{background:#7c2d12;color:#fed7aa}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+:root[data-theme=dark] .btn.g{color:var(--pri)}
+.ji tfoot td{padding:8px 10px;font-weight:700;border-top:2px solid var(--ink)}
+.ji tfoot .n{text-align:right;font-variant-numeric:tabular-nums}
+.ji td.sold{border-top:0;font-weight:600;font-size:.9rem;color:var(--mut,#64748b)}
+.ji td.sold.ok{color:var(--ok)}.ji td.sold.ko{color:var(--bad)}
+.ji .fx{position:absolute;left:4px;top:calc(100% - 4px);z-index:5;background:var(--ink);color:var(--bg);font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.cr .fx{margin-left:8px;font-size:.85rem;font-weight:600;color:var(--pri)}.fx.bad{opacity:.75}
 </style>
 </head>
 <body>
@@ -886,13 +893,13 @@ const GENH={};
 const exNew=()=>{const id=EX.list[EX.i];EX.cur=(EX.hard&&GENH[id]||GEN[id])();EX.ok=null;EX.shown=EX.mode=="v";EX.sq=null};
 function exStart(list,mode){EX={list,i:0,score:0,good:0,mode:mode||ld("bcg-exm","s"),hard:ld("bcg-exh",false)};exNew();exDraw()}
 function exRoute(h){if(h=="sujet"||h=="faibles"){if(!EX||EX.all!=h){exStart(h=="sujet"?shuf(K.map(k=>k.id)):weak());EX.all=h;EX.t0=Date.now();EX.res=[]}exDraw();return true}if(h.startsWith("ex-")){const id="ctl-"+h.slice(3);if(!GEN[id])return false;if(!EX||EX.all||EX.list[0]!=id)exStart([id]);exDraw();return true}return false}
-const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
+const exGrid=(e,k)=>`<div class="eg" data-g="${k}"><h3>${EX.cur.sol.length>1?`Écriture ${k+1} : `:""}${e.t}</h3><div class="scroll"><table class="ji"><thead><tr><th>Compte</th><th>Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${[0,1,2,3].map(()=>exRow()).join("")}</tbody><tfoot><tr class="tt"><td colspan="2">Totaux</td><td class="n" data-td>0,00</td><td class="n" data-tc>0,00</td></tr><tr><td colspan="4" class="sold" data-so>Saisis tes montants : le solde se calcule tout seul.</td></tr></tfoot></table></div><button class="btn g s" data-add="${k}">+ Ajouter une ligne</button><div class="er" id="er${k}"></div></div>`;
 const exRow=()=>`<tr><td><input class="ia" list="accl" inputmode="numeric" placeholder="607"></td><td class="lb"></td><td><input class="id" inputmode="decimal"></td><td><input class="ic" inputmode="decimal"></td></tr>`;
 function exDraw(){const x=EX.cur,id=EX.list[EX.i],k=K.find(t=>t.id==id),n=EX.list.length;
 M.innerHTML=`<div class="crumb"><a href="#controle">Contrôle</a> › ${EX.all=="faibles"?"Points faibles":EX.all?"Sujet blanc":"Exercice"}</div>
 <div class="gh"><div><h1>${EX.all?`${EX.all=="faibles"?"Points faibles":"Sujet blanc"} · ${EX.i+1}/${n}`:k.t}</h1>${EX.all?`<p class="note" style="margin:4px 0 0">${k.t}</p>`:""}</div><div class="gs">${EX.all?`<span>Temps<b id="chr">${chr()}</b></span>`:""}<span>Score<b>${EX.score}</b></span><span>Réussis<b>${EX.good}</b></span></div></div>
 <div class="chips" style="margin:10px 0 18px"><button class="chip ${EX.mode=="s"?"on":""}" data-exm="s">Je fais les écritures</button><button class="chip ${EX.mode=="v"?"on":""}" data-exm="v">Je regarde la correction</button>${GENH[id]||EX.all?`<button class="chip ${EX.hard?"on":""}" data-exh>Niveau difficile</button>`:""}</div>
-<div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p></div>
+<div class="exl"><div class="docs">${x.doc}</div><div class="exw"><div class="cons"><b>Travail à faire</b><p>${x.q}</p><p class="note" style="margin:6px 0 0">Astuce : commence par <b>=</b> pour calculer dans une case, par exemple <b>=875*0,98</b> ou <b>=857,5*20%</b>.</p></div>
 ${EX.mode=="s"?(x.calc?`<div class="eg"><h3>Calculs à justifier</h3>${x.calc.map((c,i)=>`<label class="cr"><span>${c.l}</span><input data-ci="${i}" inputmode="decimal"></label>`).join("")}</div>`:"")+(x.sql?`<div class="eg"><h3>Ta requête</h3><textarea id="sq" rows="7" spellcheck="false" placeholder="SELECT …"></textarea><div class="row" style="margin-top:8px"><button class="btn g s" id="sqr">Exécuter</button><span class="note" id="sqs" style="margin:0"></span></div><div id="sqo"></div></div>`:"")+x.sol.map(exGrid).join("")+`<div class="row" style="margin-top:14px"><button class="btn" id="exc">Vérifier</button><button class="btn g" id="exv">Voir la correction</button></div><div class="er" id="erc"></div>`:""}
 <div id="exs">${EX.shown?exSol():""}</div>
 <div class="row" style="margin-top:16px"><button class="btn ${EX.shown?"":"g"}" id="exn">${EX.all&&EX.i<n-1?"Document suivant":EX.all?"Voir le résultat":"Nouveau document"}</button>${EX.all?"":`<a class="btn g" href="#${id}">Revoir la fiche</a>`}</div></div></div>
@@ -928,6 +935,18 @@ function exStat(id,ok){const s=ld("bcg-exs",{}),a=s[id]||[0,0];a[0]++;if(ok)a[1]
 const rate=id=>{const a=ld("bcg-exs",{})[id];return a?a[1]/a[0]:-1};
 function weak(){const l=K.map(k=>k.id).filter(id=>GEN[id]).sort((a,b)=>rate(a)-rate(b)||Math.random()-.5);return[...new Set(l.filter(id=>rate(id)<.75).concat(l))].slice(0,6)}
 const badge=id=>{const a=ld("bcg-exs",{})[id];return a?`<em class="sb ${a[1]/a[0]>=.75?"hi":a[1]/a[0]>=.4?"md":"lo"}">${a[1]}/${a[0]} réussis</em>`:""};
+
+const fxv=s=>{s=String(s).trim();if(!s.startsWith("="))return null;const e=s.slice(1).replace(/[\s  €]/g,"").replace(/,/g,".").replace(/x/gi,"*").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");if(!e||!/^[\d+\-*/().]+$/.test(e))return NaN;try{const v=Function("return("+e+")")();return isFinite(v)?Math.round(v*100)/100:NaN}catch(_){return NaN}};
+const fxs=v=>String(v).replace(".",",");
+function fxTip(i){let t=i.parentNode.querySelector(".fx");const v=fxv(i.value);if(v===null){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="fx";i.parentNode.style.position="relative";i.parentNode.appendChild(t)}t.textContent=isNaN(v)?"calcul incomplet":"= "+fmt(v);t.classList.toggle("bad",isNaN(v))}
+function fxApply(i){const v=fxv(i.value);if(v!==null&&!isNaN(v)){i.value=fxs(v);i.title="Calcul appliqué"}const t=i.parentNode.querySelector(".fx");t&&t.remove()}
+function eqTot(g){if(!g)return;const rows=[...g.querySelectorAll("tbody tr")],val=x=>{const f=fxv(x.value);return f===null?num(x.value)||0:isNaN(f)?0:f};
+const d=rows.reduce((s,tr)=>s+val(tr.querySelector(".id")),0),c=rows.reduce((s,tr)=>s+val(tr.querySelector(".ic")),0),e=Math.round((d-c)*100)/100;
+g.querySelector("[data-td]").textContent=fmt(d);g.querySelector("[data-tc]").textContent=fmt(c);const so=g.querySelector("[data-so]");
+so.className="sold "+(!d&&!c?"":e?"ko":"ok");so.textContent=!d&&!c?"Saisis tes montants : le solde se calcule tout seul.":e?`Écart : ${fmt(Math.abs(e))} € manquant${e>0?" au crédit":" au débit"}`:"Équilibrée : débit = crédit"}
+document.addEventListener("input",e=>{const i=e.target;if(!i.matches||!i.matches(".ji .id,.ji .ic,[data-ci]"))return;fxTip(i);eqTot(i.closest(".eg"))});
+document.addEventListener("focusout",e=>{const i=e.target;if(!i.matches||!i.matches(".ji .id,.ji .ic,[data-ci]"))return;fxApply(i);eqTot(i.closest(".eg"))});
+document.addEventListener("keydown",e=>{const i=e.target;if(e.key=="Enter"&&i.matches&&i.matches(".ji .id,.ji .ic,[data-ci]")&&fxv(i.value)!==null){e.preventDefault();e.stopPropagation();fxApply(i);eqTot(i.closest(".eg"))}},true);
 
 // ===== Générateurs P3, P4, P7 et niveau difficile =====
 Object.assign(ACCN,{"421":"Personnel – rémunérations dues","431":"Sécurité sociale","437":"Autres organismes sociaux","4421":"Prélèvements à la source (impôt sur le revenu)","6411":"Salaires, appointements","6451":"Cotisations à l'URSSAF","6453":"Cotisations aux caisses de retraite","44551":"TVA à décaisser","44567":"Crédit de TVA à reporter","238":"Avances et acomptes versés sur immobilisations","4181":"Clients – factures à établir","44587":"TVA sur factures à établir","6412":"Congés payés","4282":"Dettes provisionnées pour congés à payer","4382":"Charges sociales sur congés à payer"});
